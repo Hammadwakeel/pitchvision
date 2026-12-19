@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Data, weights, media inputs and run outputs (never committed)
+datasets/
+data/*
+!data/DATASET.md
+runs/
+out/
+media_in/
+*.engine
+*.onnx
+*.pt
+*.mp4
+!media/demo.mp4
+*.avi
+*.cache
+
+# Secrets
+.env
+*.pem
+*.key

@@ -1,0 +1,23 @@
+# PitchVision runtime for Jetson Orin (L4T R36.3 / JetPack 6.0, TensorRT 8.6.2).
+# Pinned base: newer Ultralytics Jetson tags failed on R36.3 with "CUDA error: device kernel image is invalid";
+# 8.3.51 ships torch 2.3.0 + CUDA that works on R36.3 (verified with torch.cuda.is_available() on the target).
+FROM ultralytics/ultralytics:8.3.51-jetson-jetpack6
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    YOLO_CONFIG_DIR=/tmp/ultralytics
+
+# lap is needed by the Ultralytics ByteTrack implementation; fastapi/uvicorn serve the dashboard.
+RUN python3 -m pip install --no-cache-dir \
+        lap==0.5.14 \
+        fastapi==0.115.6 \
+        uvicorn==0.32.1 \
+        pyyaml==6.0.2
+
+WORKDIR /app
+COPY pyproject.toml README.md /app/
+COPY pitchvision /app/pitchvision
+RUN python3 -m pip install --no-cache-dir --no-deps -e /app
+
+ENTRYPOINT ["pitchvision"]
+CMD ["--help"]

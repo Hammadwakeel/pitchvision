@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PitchVision dashboard</title>
+<style>
+  :root { --bg:#0f1720; --card:#18232f; --fg:#e6edf3; --mut:#8b9bb0; --t0:#0078ff; --t1:#ff3030; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--fg); }
+  header { padding:18px 24px; border-bottom:1px solid #243244; display:flex; gap:16px; align-items:baseline; }
+  header h1 { margin:0; font-size:20px; } header span { color:var(--mut); }
+  main { padding:20px 24px; display:grid; gap:16px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .card { background:var(--card); border-radius:10px; padding:16px; }
+  .card h2 { margin:0 0 10px; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); }
+  .wide { grid-column: 1 / -1; }
+  .bar { display:flex; height:34px; border-radius:6px; overflow:hidden; font-weight:600; }
+  .bar div { display:flex; align-items:center; justify-content:center; min-width:40px; }
+  .kpi { display:flex; gap:24px; flex-wrap:wrap; } .kpi b { display:block; font-size:22px; }
+  .kpi span { color:var(--mut); font-size:12px; }
+  img { width:100%; border-radius:6px; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding:6px 8px; text-align:right; border-bottom:1px solid #243244; }
+  th:first-child, td:first-child { text-align:left; } th { color:var(--mut); cursor:pointer; font-weight:500; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
+  small { color:var(--mut); }
+</style>
+</head>
+<body>
+<header><h1>PitchVision</h1><span id="meta">loading…</span></header>
+<main>
+  <section class="card wide"><h2>Possession</h2><div class="bar" id="poss"></div>
+    <small id="possnote"></small></section>
+  <section class="card"><h2>Run</h2><div class="kpi" id="kpi"></div></section>
+  <section class="card"><h2>Team totals</h2><table id="teams"></table>
+    <small>Distances come from a single-camera homography; see README for the error discussion.</small></section>
+  <section class="card"><h2>Heatmap team A</h2><img id="h0" alt="team A heatmap"></section>
+  <section class="card"><h2>Heatmap team B</h2><img id="h1" alt="team B heatmap"></section>
+  <section class="card wide"><h2>Players (tracks &ge; 3 s)</h2><table id="players"></table></section>
+</main>
+<script>
+const bgr = c => `rgb(${c[2]},${c[1]},${c[0]})`;
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+let colors = [[255,120,0],[0,0,255]];
+async function load() {
+  const s = await (await fetch('/api/summary')).json();
+  colors = s.teams.colors_bgr || colors;
+  document.getElementById('meta').textContent =
+    `${s.engine} · ${s.frames} frames · ${s.resolution.join('×')} · ${s.throughput_fps} FPS end-to-end`;
+  const p = s.possession;
+  document.getElementById('poss').innerHTML =
+    `<div style="width:${p.team0_pct}%;background:${bgr(colors[0])}">A ${p.team0_pct}%</div>` +
+    `<div style="width:${p.team1_pct}%;background:${bgr(colors[1])}">B ${p.team1_pct}%</div>`;
+  document.getElementById('possnote').textContent =
+    `nearest player to ball with hysteresis; contested frames: ${p.frames_contested}, frames without ball: ${p.frames_no_ball}`;
+  const L = s.latency_ms || {};
+  const k = [['FPS', s.throughput_fps], ['detector p50 ms', L.detect_ms && L.detect_ms.p50],
+             ['frame p95 ms', L.frame_ms && L.frame_ms.p95], ['ball frames', s.ball.frames_after_interpolation]];
+  document.getElementById('kpi').innerHTML = k.map(([n, v]) => `<div><b>${esc(v ?? '–')}</b><span>${n}</span></div>`).join('');
+  document.getElementById('teams').innerHTML = '<tr><th>Team</th><th>Players</th><th>Distance (m)</th></tr>' +
+    ['0','1'].map(t => `<tr><td><span class="dot" style="background:${bgr(colors[+t])}"></span>${t==='0'?'A':'B'}</td>` +
+      `<td>${s.team_totals[t].players}</td><td>${s.team_totals[t].distance_m}</td></tr>`).join('');
+  for (const t of [0, 1]) { const im = document.getElementById('h' + t); im.src = `/api/heatmap/${t}`;
+    im.onerror = () => { im.replaceWith(Object.assign(document.createElement('small'), {textContent: 'not available'})); }; }
+  const ps = await (await fetch('/api/players?min_seconds=3')).json();
+  renderPlayers(ps, 'distance_m');
+}
+function renderPlayers(ps, key) {
+  ps.sort((a, b) => (b[key] ?? 0) - (a[key] ?? 0));
+  const cols = [['track_id','ID'],['team','Team'],['seconds','Visible (s)'],['distance_m','Distance (m)'],
+                ['max_speed_kmh','Max speed (km/h)'],['mean_speed_kmh','Mean speed (km/h)']];
+  const tb = document.getElementById('players');
+  tb.innerHTML = '<tr>' + cols.map(([c, n]) => `<th data-k="${c}">${n}</th>`).join('') + '</tr>' +
+    ps.map(p => '<tr>' + cols.map(([c]) => c === 'team'
+      ? `<td>${p.team < 0 ? '?' : `<span class="dot" style="background:${bgr(colors[p.team])}"></span>${p.team ? 'B' : 'A'}`}</td>`
+      : `<td>${esc(p[c])}</td>`).join('') + '</tr>').join('');
+  tb.querySelectorAll('th').forEach(th => th.onclick = () => renderPlayers(ps, th.dataset.k));
+}
+load().catch(e => { document.getElementById('meta').textContent = 'failed to load: ' + e; });
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+"""YAML config loading with defaults (plain dicts, deep-merged)."""
+
+from __future__ import annotations
+
+import copy
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+DEFAULTS: dict[str, Any] = {
+    "source": None,  # video file path or rtsp:// URL
+    "start_s": 0.0,
+    "max_frames": None,
+    "detector": {
+        "weights": "models/pitchvision_y11s.pt",
+        "imgsz": 1280,
+        "conf": 0.30,  # players / goalkeepers / referees
+        "ball_conf": 0.15,
+        "iou": 0.5,
+        "device": 0,
+        "half": True,
+    },
+    "tracker": {
+        "track_high_thresh": 0.45,
+        "track_low_thresh": 0.1,
+        "new_track_thresh": 0.5,
+        "track_buffer": 60,
+        "match_thresh": 0.8,
+        "fuse_score": True,
+    },
+    "ball": {"max_gap": 10, "max_jump_px": 120.0},
+    "teams": {
+        "warmup_frames": 30,
+        "min_samples": 40,
+        "outlier_ratio": 1.0,
+        "vote_window": 60,
+        "colors_bgr": [[255, 120, 0], [0, 0, 255]],
+    },
+    "pitch": {
+        "length_m": 105.0,
+        "width_m": 68.0,
+        "keypoints": None,  # YAML with image<->pitch correspondences
+        "camera_motion": True,
+        "flow_width": 640,
+    },
+    "possession": {"max_dist_m": 2.5, "max_dist_px": 60.0, "hysteresis_frames": 6},
+    "metrics": {"smooth_window": 7, "max_speed_mps": 11.0},
+    "heatmap": {"cell_m": 1.0, "sigma_cells": 1.5},
+    "output": {
+        "dir": "out/run",
+        "video": True,
+        "video_fps": None,
+        "minimap": True,
+        "csv": True,
+        "heatmaps": True,
+        "codec": "mp4v",
+    },
+}
+
+
+def deep_merge(base: dict, override: dict) -> dict:
+    out = copy.deepcopy(base)
+    for k, v in (override or {}).items():
+        if isinstance(v, dict) and isinstance(out.get(k), dict):
+            out[k] = deep_merge(out[k], v)
+        else:
+            out[k] = v
+    return out
+
+
+def load_config(path: str | Path | None = None, overrides: dict | None = None) -> dict:
+    cfg = copy.deepcopy(DEFAULTS)
+    if path is not None:
+        with open(path, encoding="utf-8") as f:
+            cfg = deep_merge(cfg, yaml.safe_load(f) or {})
+        cfg["_config_dir"] = str(Path(path).resolve().parent)
+    if overrides:
+        cfg = deep_merge(cfg, overrides)
+    return cfg
