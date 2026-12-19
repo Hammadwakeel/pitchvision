@@ -81,11 +81,17 @@ class Pipeline:
             homog = PitchHomography.from_yaml(kp, pc["length_m"], pc["width_m"])
             log.info("homography keypoint fit error: %s", homog.reprojection_error_m())
         cam = CameraMotion(pc.get("flow_width", 640)) if (homog is not None and pc.get("camera_motion")) else None
-        canvas = PitchCanvas(pc["length_m"], pc["width_m"], px_per_m=6.0)
+        if homog is not None:
+            m = float(pc.get("flow_roi_margin_m", 1.0))
+            pitch_poly = np.array([[-m, -m], [homog.length_m + m, -m], [homog.length_m + m, homog.width_m + m],
+                                   [-m, homog.width_m + m]])
+        L, W = (homog.length_m, homog.width_m) if homog else (pc["length_m"], pc["width_m"])
+        canvas = PitchCanvas(L, W, px_per_m=6.0 * 105.0 / max(L, 1.0), markings=homog.markings if homog else None)
 
         tc = cfg["teams"]
         teams = TeamClassifier(tc["min_samples"], tc["outlier_ratio"], tc["vote_window"])
-        colors = tc["colors_bgr"]
+        auto_colors = tc["colors_bgr"] == "auto"
+        colors = [[255, 120, 0], [0, 0, 255]] if auto_colors else tc["colors_bgr"]
         bc = cfg["ball"]
         ball_tr = BallTracker(bc["max_gap"], bc["max_jump_px"])
         poss_cfg = cfg["possession"]
@@ -94,7 +100,7 @@ class Pipeline:
         mc = cfg["metrics"]
         stats = StatsAccumulator(fps, mc["smooth_window"], mc["max_speed_mps"])
         hc = cfg["heatmap"]
-        heat = {t: Heatmap(pc["length_m"], pc["width_m"], hc["cell_m"], hc["sigma_cells"]) for t in (0, 1)}
+        heat = {t: Heatmap(L, W, hc["cell_m"], hc["sigma_cells"]) for t in (0, 1)}
 
         oc = cfg["output"]
         writer = None
@@ -117,17 +123,32 @@ class Pipeline:
             det, det_ms = detector(frame)
             timing["detect_ms"].append(det_ms)
 
-            t1 = time.perf_counter()
+            t2 = time.perf_counter()
             persons = det.select(det.cls != BALL)
             balls = det.select(det.cls == BALL)
+            H_t = None
+            if homog is not None:
+                if cam is not None:
+                    roi = None
+                    if pc.get("flow_roi", "pitch") == "pitch":
+                        # pitch rectangle (+margin) projected with the previous frame's homography
+                        roi = project(np.linalg.inv(homog.H @ cam.R), pitch_poly)
+                        roi = roi if np.all(np.isfinite(roi)) else None
+                    R = cam.update(frame, persons.xyxy, roi)
+                else:
+                    R = np.eye(3)
+                H_t = homog.H @ R
+                if pc.get("on_pitch_only", True) and len(persons):
+                    # drop spectators / bench: foot point must project inside the pitch (+margin)
+                    feet = np.column_stack([(persons.xyxy[:, 0] + persons.xyxy[:, 2]) / 2, persons.xyxy[:, 3]])
+                    persons = persons.select(homog.inside_pitch(project(H_t, feet), pc.get("on_pitch_margin_m", 1.5)))
+            camera_ms = (time.perf_counter() - t2) * 1000
+
+            t1 = time.perf_counter()
             tracks = tracker.update(persons)
             timing["track_ms"].append((time.perf_counter() - t1) * 1000)
 
             t2 = time.perf_counter()
-            H_t = None
-            if homog is not None:
-                R = cam.update(frame, persons.xyxy) if cam is not None else np.eye(3)
-                H_t = homog.H @ R
             # teams
             for t in tracks:
                 t["cls_name"] = CLASS_NAMES[t["cls"]]
@@ -140,7 +161,8 @@ class Pipeline:
                     feat = jersey_feature(torso_crop(frame, t["xyxy"]))
                     if not teams.fitted:
                         teams.add_samples([feat])
-                        teams.maybe_fit()
+                        if teams.maybe_fit() and auto_colors:
+                            colors = teams.colors_bgr()
                     t["team"] = teams.assign(t["track_id"], feat)
             pos_of = (lambda t: t["pitch"][0]) if H_t is not None else (lambda t: t["foot_px"][0])
             team_x: dict[int, list[float]] = defaultdict(list)
@@ -180,7 +202,7 @@ class Pipeline:
                                        "y1": y1, "x2": x2, "y2": y2,
                                        "pitch_x_m": t["pitch"][0] if t["pitch"] else "",
                                        "pitch_y_m": t["pitch"][1] if t["pitch"] else ""})
-            timing["analytics_ms"].append((time.perf_counter() - t2) * 1000)
+            timing["analytics_ms"].append((time.perf_counter() - t2) * 1000 + camera_ms)
 
             t3 = time.perf_counter()
             if writer is not None:
@@ -248,7 +270,7 @@ class Pipeline:
                            "frames_contested": poss.contested, "frames_no_ball": poss.no_ball,
                            "units": "m" if homog else "px"},
             "teams": {"colors_hsv_feature": teams.centroids.round(3).tolist() if teams.fitted else None,
-                      "colors_bgr": colors},
+                      "colors_bgr": [list(c) for c in colors]},
             "team_totals": {
                 str(t): {"players": sum(1 for p in players if p["team"] == t),
                          "distance_m": round(sum(p["distance_m"] for p in players if p["team"] == t), 1)}

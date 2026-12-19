@@ -1,0 +1,23 @@
+# Demo segment: Pexels video 29852984 (Oscar Arce, Pexels licence; see media/SOURCES.md), converted to 1080p30.
+source: /media_in/pexels_29852984.mp4
+detector:
+  weights: /work/runs/y11s_1280/weights/best_fp16.engine
+  imgsz: 1280
+  conf: 0.25
+  ball_conf: 0.15
+tracker:
+  track_buffer: 60
+teams:
+  min_samples: 40
+  outlier_ratio: 1.0
+  colors_bgr: auto   # drawn in the fitted kit colours
+pitch:
+  keypoints: kp_pexels_29852984.yaml
+  camera_motion: true
+  flow_roi: pitch
+possession:
+  max_dist_m: 2.0
+  hysteresis_frames: 6
+output:
+  dir: /work/runs/out/demo_29852984
+  video: true

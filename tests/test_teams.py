@@ -90,3 +90,13 @@ def test_goalkeeper_team_by_side():
     assert goalkeeper_team(3.0, {0: 30.0, 1: 70.0}) == 0
     assert goalkeeper_team(101.0, {0: 30.0, 1: 70.0}) == 1
     assert goalkeeper_team(50.0, {0: 30.0}) == UNKNOWN
+
+
+def test_feature_to_bgr_round_trip(rng):
+    from pitchvision.teams import feature_to_bgr
+
+    red = feats_for((30, 30, 220), 1, rng)[0]
+    b, g, r = feature_to_bgr(red)
+    assert r > 150 and g < 90 and b < 90
+    white = feature_to_bgr(feats_for((245, 245, 245), 1, rng)[0])
+    assert min(white) > 200

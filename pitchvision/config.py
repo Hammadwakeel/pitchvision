@@ -15,7 +15,7 @@ DEFAULTS: dict[str, Any] = {
     "detector": {
         "weights": "models/pitchvision_y11s.pt",
         "imgsz": 1280,
-        "conf": 0.30,  # players / goalkeepers / referees
+        "conf": 0.25,  # players / goalkeepers / referees
         "ball_conf": 0.15,
         "iou": 0.5,
         "device": 0,
@@ -24,7 +24,7 @@ DEFAULTS: dict[str, Any] = {
     "tracker": {
         "track_high_thresh": 0.45,
         "track_low_thresh": 0.1,
-        "new_track_thresh": 0.5,
+        "new_track_thresh": 0.4,
         "track_buffer": 60,
         "match_thresh": 0.8,
         "fuse_score": True,
@@ -35,7 +35,7 @@ DEFAULTS: dict[str, Any] = {
         "min_samples": 40,
         "outlier_ratio": 1.0,
         "vote_window": 60,
-        "colors_bgr": [[255, 120, 0], [0, 0, 255]],
+        "colors_bgr": "auto",  # "auto": drawn in the fitted kit colours, or [[b,g,r],[b,g,r]]
     },
     "pitch": {
         "length_m": 105.0,
@@ -43,6 +43,10 @@ DEFAULTS: dict[str, Any] = {
         "keypoints": None,  # YAML with image<->pitch correspondences
         "camera_motion": True,
         "flow_width": 640,
+        "flow_roi": "pitch",  # "pitch": optical-flow features only inside the projected pitch; "frame": everywhere
+        "flow_roi_margin_m": 1.0,
+        "on_pitch_only": True,  # ignore person detections whose foot point maps outside the pitch (+margin)
+        "on_pitch_margin_m": 1.5,
     },
     "possession": {"max_dist_m": 2.5, "max_dist_px": 60.0, "hysteresis_frames": 6},
     "metrics": {"smooth_window": 7, "max_speed_mps": 11.0},

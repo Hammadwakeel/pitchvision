@@ -1,0 +1,25 @@
+# Keypoints for frame 0 of Pexels 29852962 (oblique drone view, same pitch as 29853036).
+# Pitch model and markings are shared with configs/kp_pexels_29853036.yaml (measured on the top-down view).
+# The real pitch size is NOT known. Scale assumption: touchline-to-touchline width 20 m (anchored on a ~5 m goal
+# opening seen in the wall); the length (57 m) and the line positions follow from the image proportions of this
+# near-nadir frame. Metric outputs (distance, speed) inherit this assumption; see README "Limitations".
+length_m: 57.0
+width_m: 20.0
+markings:
+  lines:
+    - [[28.5, 0.0], [28.5, 20.0]]   # halfway line
+    - [[12.0, 0.0], [12.0, 20.0]]   # cross line, left half
+    - [[45.0, 0.0], [45.0, 20.0]]   # cross line, right half
+    # D-shaped areas (measured on this frame: vertex ~9.6 m from the end, corners ~6 m from the end)
+    - [[0.0, 5.5], [6.0, 5.5], [8.5, 7.2], [9.6, 10.0], [8.5, 12.8], [6.0, 14.5], [0.0, 14.5]]
+    - [[57.0, 5.5], [51.0, 5.5], [48.5, 7.2], [47.4, 10.0], [48.5, 12.8], [51.0, 14.5], [57.0, 14.5]]
+  circles:
+    - [28.5, 10.0, 5.5]             # centre circle
+  spots:
+    - [28.5, 10.0]
+points:
+  - {name: halfway_far,          image: [520, 462],  pitch: [28.5, 0.0]}
+  - {name: right_line_far,       image: [1127, 447], pitch: [45.0, 0.0]}
+  - {name: circle_halfway_far,   image: [477, 537],  pitch: [28.5, 4.5]}
+  - {name: circle_halfway_near,  image: [330, 815],  pitch: [28.5, 15.5]}
+  - {name: right_D_vertex,       image: [1301, 600], pitch: [47.4, 10.0]}

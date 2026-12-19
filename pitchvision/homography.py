@@ -25,12 +25,14 @@ def project(H: np.ndarray, pts: np.ndarray) -> np.ndarray:
 
 
 class PitchHomography:
-    def __init__(self, image_pts, pitch_pts, length_m: float = 105.0, width_m: float = 68.0):
+    def __init__(self, image_pts, pitch_pts, length_m: float = 105.0, width_m: float = 68.0,
+                 markings: dict | None = None):
         self.image_pts = np.asarray(image_pts, dtype=np.float64).reshape(-1, 2)
         self.pitch_pts = np.asarray(pitch_pts, dtype=np.float64).reshape(-1, 2)
         if len(self.image_pts) < 4 or len(self.image_pts) != len(self.pitch_pts):
             raise ValueError("need >= 4 matching image/pitch keypoints")
         self.length_m, self.width_m = float(length_m), float(width_m)
+        self.markings = markings  # optional custom pitch lines/circles (metres), see minimap.PitchCanvas
         method = cv2.RANSAC if len(self.image_pts) > 4 else 0
         H, _ = cv2.findHomography(self.image_pts, self.pitch_pts, method, 1.0)
         if H is None:
@@ -44,7 +46,7 @@ class PitchHomography:
             d = yaml.safe_load(f)
         pts = d["points"]
         return cls([p["image"] for p in pts], [p["pitch"] for p in pts], d.get("length_m", length_m),
-                   d.get("width_m", width_m))
+                   d.get("width_m", width_m), d.get("markings"))
 
     def image_to_pitch(self, pts) -> np.ndarray:
         return project(self.H, pts)
@@ -82,12 +84,18 @@ class CameraMotion:
             if self.scale != 1.0 else frame
         return cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
 
-    def update(self, frame, boxes_xyxy=None) -> np.ndarray:
+    def update(self, frame, boxes_xyxy=None, roi_polygon=None) -> np.ndarray:
+        """boxes_xyxy: moving objects to exclude; roi_polygon: Nx2 image polygon (full-res pixels) to restrict
+        features to, e.g. the pitch, so that off-pitch structures with parallax (buildings) are ignored."""
         gray = self._prep(frame)
         if self.prev_gray is None:
             self.prev_gray = gray
             return self.R
-        mask = np.full(gray.shape, 255, np.uint8)
+        if roi_polygon is not None:
+            mask = np.zeros(gray.shape, np.uint8)
+            cv2.fillPoly(mask, [np.round(np.asarray(roi_polygon) * self.scale).astype(np.int32)], 255)
+        else:
+            mask = np.full(gray.shape, 255, np.uint8)
         if boxes_xyxy is not None:
             for x1, y1, x2, y2 in np.asarray(boxes_xyxy).reshape(-1, 4) * self.scale:
                 cv2.rectangle(mask, (int(x1) - 3, int(y1) - 3), (int(x2) + 3, int(y2) + 3), 0, -1)

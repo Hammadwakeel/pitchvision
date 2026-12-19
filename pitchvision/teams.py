@@ -52,6 +52,15 @@ def jersey_feature(crop_bgr: np.ndarray) -> np.ndarray | None:
     return np.median(feat, axis=0)
 
 
+def feature_to_bgr(feat: np.ndarray) -> tuple[int, int, int]:
+    """Inverse of the jersey feature encoding: (S*cos h, S*sin h, V) -> BGR display colour."""
+    a, b, v = (float(x) for x in feat)
+    hue = (np.degrees(np.arctan2(b, a)) % 360.0) / 2.0  # OpenCV hue 0..179
+    sat = min(1.0, float(np.hypot(a, b)))
+    hsv = np.uint8([[[round(hue) % 180, round(255 * sat), round(255 * min(1.0, max(0.0, v)))]]])
+    return tuple(int(c) for c in cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)[0, 0])
+
+
 def kmeans(X: np.ndarray, k: int = 2, iters: int = 50, seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
     """Plain k-means with k-means++ initialisation. Returns (centroids, labels)."""
     rng = np.random.default_rng(seed)
@@ -85,6 +94,10 @@ class TeamClassifier:
         self.samples: list[np.ndarray] = []
         self.centroids: np.ndarray | None = None
         self.votes: dict[int, deque] = defaultdict(lambda: deque(maxlen=vote_window))
+
+    def colors_bgr(self) -> list[tuple[int, int, int]] | None:
+        """Display colours of the two fitted kits (None before fitting)."""
+        return [feature_to_bgr(c) for c in self.centroids] if self.centroids is not None else None
 
     @property
     def fitted(self) -> bool:

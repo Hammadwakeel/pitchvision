@@ -18,6 +18,7 @@ import cv2
 import numpy as np
 
 from pitchvision.homography import PitchHomography
+from pitchvision.minimap import marking_polylines, standard_markings
 
 
 def read_frame(video: str, idx: int) -> np.ndarray:
@@ -41,19 +42,6 @@ def grid(img: np.ndarray, step: int) -> np.ndarray:
     return out
 
 
-def pitch_lines(L: float, W: float) -> list[np.ndarray]:
-    def rect(x0, y0, x1, y1):
-        return np.array([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]], float)
-
-    lines = [rect(0, 0, L, W), np.array([[L / 2, 0], [L / 2, W]], float)]
-    t = np.linspace(0, 2 * np.pi, 60)
-    lines.append(np.column_stack([L / 2 + 9.15 * np.cos(t), W / 2 + 9.15 * np.sin(t)]))
-    for x0, s in ((0, 1), (L, -1)):
-        lines.append(rect(x0, W / 2 - 20.16, x0 + s * 16.5, W / 2 + 20.16))
-        lines.append(rect(x0, W / 2 - 9.16, x0 + s * 5.5, W / 2 + 9.16))
-    return lines
-
-
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("cmd", choices=["grid", "check"])
@@ -74,7 +62,9 @@ def main() -> None:
         return
     h = PitchHomography.from_yaml(a.keypoints)
     out = img.copy()
-    for ln in pitch_lines(h.length_m, h.width_m):
+    L, W = h.length_m, h.width_m
+    boundary = [np.array([[0, 0], [L, 0], [L, W], [0, W], [0, 0]], float)]
+    for ln in boundary + marking_polylines(h.markings or standard_markings(L, W)):
         p = h.pitch_to_image(ln)
         cv2.polylines(out, [np.round(p).astype(np.int32)], False, (0, 0, 255), 2, cv2.LINE_AA)
     for ip in h.image_pts:

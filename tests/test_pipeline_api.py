@@ -121,3 +121,28 @@ def test_api(run_dir):
 def test_cli_set_overrides():
     assert _parse_set(["detector.imgsz=960", "output.dir=out/x", "pitch.camera_motion=false"]) == {
         "detector": {"imgsz": 960}, "output": {"dir": "out/x"}, "pitch": {"camera_motion": False}}
+
+
+def test_spectators_outside_pitch_are_ignored(tmp_path):
+    """A person standing outside the keypoint-defined pitch must not be tracked."""
+    vid = tmp_path / "v.mp4"
+    vw = cv2.VideoWriter(str(vid), cv2.VideoWriter_fourcc(*"mp4v"), 25, (W, H))
+    for i in range(5):
+        vw.write(_frame(i))
+    vw.release()
+    kp = tmp_path / "kp.yaml"  # pitch covers only the left half of the image
+    kp.write_text(yaml.safe_dump({"length_m": 32, "width_m": 36, "points": [
+        {"image": [0, 0], "pitch": [0, 0]}, {"image": [320, 0], "pitch": [32, 0]},
+        {"image": [320, 360], "pitch": [32, 36]}, {"image": [0, 360], "pitch": [0, 36]}]}))
+    cfg = load_config(None, {"source": str(vid), "pitch": {"keypoints": str(kp), "camera_motion": False,
+                                                            "on_pitch_margin_m": 0.5},
+                             "output": {"dir": str(tmp_path / "o"), "video": False}})
+    seen = []
+
+    class Spy(IdentityTracker):
+        def update(self, det):
+            seen.append(det.xyxy.copy())
+            return super().update(det)
+
+    Pipeline(cfg, detector=FakeDetector(), tracker=Spy()).run()
+    assert all(len(x) and (x[:, 0] + x[:, 2]).max() / 2 <= 320 + 5 for x in seen)

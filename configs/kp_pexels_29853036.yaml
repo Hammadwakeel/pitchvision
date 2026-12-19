@@ -1,0 +1,29 @@
+# Keypoints for frame 0 of Pexels 29853036 (top-down drone view of a walled small-sided pitch).
+# The real pitch size is NOT known. Scale assumption: touchline-to-touchline width 20 m (anchored on a ~5 m goal
+# opening seen in the wall); the length (57 m) and the line positions follow from the image proportions of this
+# near-nadir frame. Metric outputs (distance, speed) inherit this assumption; see README "Limitations".
+length_m: 57.0
+width_m: 20.0
+markings:
+  lines:
+    - [[28.5, 0.0], [28.5, 20.0]]   # halfway line
+    - [[12.0, 0.0], [12.0, 20.0]]   # cross line, left half
+    - [[45.0, 0.0], [45.0, 20.0]]   # cross line, right half
+    # D-shaped areas (measured on this frame: vertex ~9.6 m from the end, corners ~6 m from the end)
+    - [[0.0, 5.5], [6.0, 5.5], [8.5, 7.2], [9.6, 10.0], [8.5, 12.8], [6.0, 14.5], [0.0, 14.5]]
+    - [[57.0, 5.5], [51.0, 5.5], [48.5, 7.2], [47.4, 10.0], [48.5, 12.8], [51.0, 14.5], [57.0, 14.5]]
+  circles:
+    - [28.5, 10.0, 5.5]             # centre circle
+  spots:
+    - [28.5, 10.0]
+# circle top/bottom points were dropped: with the assumed 20 m width they disagree with a round circle
+# (lens distortion / scale assumption); the 8 remaining points fit with RMS 0.13 m.
+points:
+  - {name: left_line_top,     image: [466, 210],  pitch: [12.0, 0.0]}
+  - {name: halfway_top,       image: [991, 210],  pitch: [28.5, 0.0]}
+  - {name: right_line_top,    image: [1511, 210], pitch: [45.0, 0.0]}
+  - {name: left_line_bottom,  image: [424, 888],  pitch: [12.0, 20.0]}
+  - {name: halfway_bottom,    image: [1003, 890], pitch: [28.5, 20.0]}
+  - {name: right_line_bottom, image: [1595, 888], pitch: [45.0, 20.0]}
+  - {name: circle_left,       image: [810, 525],  pitch: [23.0, 10.0]}
+  - {name: circle_right,      image: [1190, 525], pitch: [34.0, 10.0]}
