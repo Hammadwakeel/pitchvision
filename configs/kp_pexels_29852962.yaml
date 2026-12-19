@@ -23,3 +23,18 @@ points:
   - {name: circle_halfway_far,   image: [477, 537],  pitch: [28.5, 4.5]}
   - {name: circle_halfway_near,  image: [330, 815],  pitch: [28.5, 15.5]}
   - {name: right_D_vertex,       image: [1301, 600], pitch: [47.4, 10.0]}
+keyframes:
+  - frame: 120
+    points:
+      - {name: halfway_far,          image: [920, 463],  pitch: [28.5, 0.0]}
+      - {name: right_line_far,       image: [1510, 432], pitch: [45.0, 0.0]}
+      - {name: circle_halfway_far,   image: [922, 527],  pitch: [28.5, 4.5]}
+      - {name: circle_halfway_near,  image: [938, 800],  pitch: [28.5, 15.5]}
+      - {name: right_D_vertex,       image: [1767, 565], pitch: [47.4, 10.0]}
+  - frame: 240
+    points:
+      - {name: left_line_far,        image: [877, 460],  pitch: [12.0, 0.0]}
+      - {name: left_D_vertex,        image: [772, 665],  pitch: [9.6, 10.0]}
+      - {name: halfway_far,          image: [1495, 442], pitch: [28.5, 0.0]}
+      - {name: circle_halfway_far,   image: [1545, 522], pitch: [28.5, 4.5]}
+      - {name: circle_halfway_near,  image: [1820, 800], pitch: [28.5, 15.5]}
