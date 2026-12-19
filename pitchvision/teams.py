@@ -1,7 +1,8 @@
 """Team assignment by jersey colour.
 
 Feature per player: mean colour of the torso region in HSV after masking pitch-green pixels, encoded as
-(S*cos(hue), S*sin(hue), V) so that hue wrap-around (reds) and low-saturation kits (white/black) are handled.
+(2*S*cos(hue), 2*S*sin(hue), 0.5*V) so that hue wrap-around (reds) and low-saturation kits (white/black) are
+handled; pixels with S < 70/255 are treated as achromatic so that whites in shadow (bluish) stay white.
 The mean (not the median) keeps striped or two-colour kits apart: a red/white striped shirt keeps a clear red
 chroma component, a white/black shirt keeps zero chroma and a lower brightness.
 Two-cluster k-means (numpy, k-means++ init, fixed seed) is fitted on player crops from the first frames.
@@ -20,7 +21,9 @@ import numpy as np
 log = logging.getLogger(__name__)
 
 UNKNOWN = -1
-CHROMA_W = 2.0
+CHROMA_W = 2.0  # chroma weight: kit colour is more stable than brightness under sun / shadow
+V_W = 0.5  # brightness weight
+ACHROMATIC_S = 70  # pixels below this saturation (0..255) count as white/grey/black (shadowed whites turn bluish)
 
 
 def torso_crop(frame: np.ndarray, box) -> np.ndarray | None:
@@ -50,16 +53,15 @@ def jersey_feature(crop_bgr: np.ndarray) -> np.ndarray | None:
         return None
     h, s, v = h[keep], s[keep], v[keep]
     ang = h * (2 * np.pi / 180.0)  # OpenCV hue is 0..179
-    sn = s / 255.0
-    # chroma weighted 2x relative to brightness: kit colour is more stable than V under sun/shadow
-    feat = np.stack([CHROMA_W * sn * np.cos(ang), CHROMA_W * sn * np.sin(ang), v / 255.0], axis=1)
+    sn = np.where(s >= ACHROMATIC_S, s / 255.0, 0.0)
+    feat = np.stack([CHROMA_W * sn * np.cos(ang), CHROMA_W * sn * np.sin(ang), V_W * v / 255.0], axis=1)
     return feat.mean(axis=0)
 
 
 def feature_to_bgr(feat: np.ndarray) -> tuple[int, int, int]:
     """Inverse of the jersey feature encoding: (S*cos h, S*sin h, V) -> BGR display colour."""
     a, b, v = (float(x) for x in feat)
-    a, b = a / CHROMA_W, b / CHROMA_W
+    a, b, v = a / CHROMA_W, b / CHROMA_W, v / V_W
     hue = (np.degrees(np.arctan2(b, a)) % 360.0) / 2.0  # OpenCV hue 0..179
     sat = min(1.0, float(np.hypot(a, b)))
     hsv = np.uint8([[[round(hue) % 180, round(255 * sat), round(255 * min(1.0, max(0.0, v)))]]])

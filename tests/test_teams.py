@@ -64,8 +64,8 @@ def test_fit_is_robust_to_a_few_referee_samples(rng):
     tc = TeamClassifier(min_samples=10)
     tc.fit(samples)
     white_c, red_c = tc.centroids
-    assert white_c[2] > 0.85 and np.hypot(*white_c[:2]) < 0.2  # bright, unsaturated
-    assert np.hypot(*red_c[:2]) > 0.6  # saturated red
+    assert white_c[2] > 0.42 and np.hypot(*white_c[:2]) < 0.2  # bright (V weighted 0.5), unsaturated
+    assert np.hypot(*red_c[:2]) > 1.2  # saturated red (chroma weighted 2x)
 
 
 def test_three_clusters_isolate_goalkeeper_kit(rng):
