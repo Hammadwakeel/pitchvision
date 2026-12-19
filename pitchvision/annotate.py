@@ -66,3 +66,17 @@ def hud(frame: np.ndarray, fps: float, share: dict, colors_bgr, engine: str, own
         txt = f"{100 * share.get(t, 0):4.1f}%" + ("*" if owner_team == t else "")
         cv2.putText(frame, txt, (x + 24, 66), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2, cv2.LINE_AA)
         x += 150
+
+
+def draw_pitch_overlay(frame: np.ndarray, H_pitch_to_img: np.ndarray, polylines, color=(255, 255, 0)) -> None:
+    """Project pitch markings (metre polylines) into the frame: a live check of homography + camera motion."""
+    h, w = frame.shape[:2]
+    for ln in polylines:
+        pts = np.hstack([ln, np.ones((len(ln), 1))]) @ H_pitch_to_img.T
+        ok = pts[:, 2] > 1e-6
+        if ok.sum() < 2:
+            continue
+        p = pts[ok, :2] / pts[ok, 2:3]
+        if np.abs(p).max() > 10 * max(h, w):
+            continue
+        cv2.polylines(frame, [np.round(p).astype(np.int32)], False, color, 1, cv2.LINE_AA)

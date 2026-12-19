@@ -41,7 +41,7 @@ def test_red_hue_wraparound_is_one_cluster(rng):
     fa = feats_for(red_a, 1, rng)[0]
     fb = feats_for(red_b, 1, rng)[0]
     white = feats_for((245, 245, 245), 1, rng)[0]
-    assert np.linalg.norm(fa - fb) < 0.25 < 0.6 < np.linalg.norm(fa - white)
+    assert np.linalg.norm(fa - fb) < 0.5 < 1.2 < np.linalg.norm(fa - white)  # chroma weighted 2x
 
 
 def test_two_teams_separate_and_referee_is_outlier(rng):
@@ -66,6 +66,17 @@ def test_fit_is_robust_to_a_few_referee_samples(rng):
     white_c, red_c = tc.centroids
     assert white_c[2] > 0.85 and np.hypot(*white_c[:2]) < 0.2  # bright, unsaturated
     assert np.hypot(*red_c[:2]) > 0.6  # saturated red
+
+
+def test_three_clusters_isolate_goalkeeper_kit(rng):
+    gk = feats_for((200, 120, 0), 8, rng)  # 8 goalkeeper/referee crops in blue
+    samples = feats_for((245, 245, 245), 30, rng) + feats_for((30, 30, 200), 30, rng) + gk
+    tc = TeamClassifier()
+    tc.fit(samples)
+    assert tc.other is not None
+    assert {tc.predict_feature(f) for f in feats_for((200, 120, 0), 4, rng)} == {UNKNOWN}
+    assert {tc.predict_feature(f) for f in feats_for((245, 245, 245), 4, rng)} == {0}
+    assert {tc.predict_feature(f) for f in feats_for((30, 30, 200), 4, rng)} == {1}
 
 
 def test_track_voting_removes_flicker(rng):
@@ -100,3 +111,29 @@ def test_feature_to_bgr_round_trip(rng):
     assert r > 150 and g < 90 and b < 90
     white = feature_to_bgr(feats_for((245, 245, 245), 1, rng)[0])
     assert min(white) > 200
+
+
+def test_striped_kit_separates_from_white_black_kit(rng):
+    """Red/white stripes vs white with black: both mostly white, the mean chroma must still split them."""
+    def striped(n):
+        out = []
+        for _ in range(n):
+            crop = player_crop((245, 245, 245), rng)
+            crop[:, ::4][:, : crop.shape[1] // 4] = (30, 30, 220)  # vertical red stripes
+            crop[:, 1::4][:, : crop.shape[1] // 4] = (30, 30, 220)
+            out.append(jersey_feature(torso_crop(crop, (0, 0, crop.shape[1], crop.shape[0]))))
+        return out
+
+    def white_black(n):
+        out = []
+        for _ in range(n):
+            crop = player_crop((245, 245, 245), rng)
+            crop[:, :8] = (20, 20, 20)  # black sleeve side
+            out.append(jersey_feature(torso_crop(crop, (0, 0, crop.shape[1], crop.shape[0]))))
+        return out
+
+    tc = TeamClassifier(min_samples=10)
+    tc.fit(striped(20) + white_black(20))
+    a = {tc.predict_feature(f) for f in striped(8)}
+    b = {tc.predict_feature(f) for f in white_black(8)}
+    assert len(a) == 1 and len(b) == 1 and a != b

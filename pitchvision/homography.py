@@ -33,6 +33,7 @@ class PitchHomography:
             raise ValueError("need >= 4 matching image/pitch keypoints")
         self.length_m, self.width_m = float(length_m), float(width_m)
         self.markings = markings  # optional custom pitch lines/circles (metres), see minimap.PitchCanvas
+        self.keyframes: dict[int, PitchHomography] = {}
         method = cv2.RANSAC if len(self.image_pts) > 4 else 0
         H, _ = cv2.findHomography(self.image_pts, self.pitch_pts, method, 1.0)
         if H is None:
@@ -44,9 +45,13 @@ class PitchHomography:
     def from_yaml(cls, path: str | Path, length_m: float = 105.0, width_m: float = 68.0):
         with open(path, encoding="utf-8") as f:
             d = yaml.safe_load(f)
+        L, W, mk = d.get("length_m", length_m), d.get("width_m", width_m), d.get("markings")
         pts = d["points"]
-        return cls([p["image"] for p in pts], [p["pitch"] for p in pts], d.get("length_m", length_m),
-                   d.get("width_m", width_m), d.get("markings"))
+        h = cls([p["image"] for p in pts], [p["pitch"] for p in pts], L, W, mk)
+        # optional re-calibration keyframes (frame index relative to the first processed frame)
+        h.keyframes = {int(k["frame"]): cls([p["image"] for p in k["points"]], [p["pitch"] for p in k["points"]],
+                                            L, W, mk) for k in d.get("keyframes", [])}
+        return h
 
     def image_to_pitch(self, pts) -> np.ndarray:
         return project(self.H, pts)
@@ -83,6 +88,10 @@ class CameraMotion:
         small = cv2.resize(frame, None, fx=self.scale, fy=self.scale, interpolation=cv2.INTER_AREA) \
             if self.scale != 1.0 else frame
         return cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
+
+    def reset(self) -> None:
+        """Re-anchor: the current frame becomes the reference (used at calibration keyframes)."""
+        self.R = np.eye(3)
 
     def update(self, frame, boxes_xyxy=None, roi_polygon=None) -> np.ndarray:
         """boxes_xyxy: moving objects to exclude; roi_polygon: Nx2 image polygon (full-res pixels) to restrict

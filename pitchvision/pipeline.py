@@ -13,12 +13,12 @@ import cv2
 import numpy as np
 
 from . import BALL, CLASS_NAMES, GOALKEEPER, PLAYER, REFEREE
-from .annotate import draw_ball, draw_tracks, hud, inset, team_color
+from .annotate import draw_ball, draw_pitch_overlay, draw_tracks, hud, inset, team_color
 from .ball import BallTracker, interpolate_gaps
 from .detector import Detections
 from .export import BALL_FIELDS, TRACK_FIELDS, write_csv, write_json
 from .homography import CameraMotion, PitchHomography, project
-from .minimap import Heatmap, PitchCanvas
+from .minimap import Heatmap, PitchCanvas, marking_polylines
 from .possession import PossessionTracker
 from .source import VideoSource
 from .stats import StatsAccumulator
@@ -81,10 +81,12 @@ class Pipeline:
             homog = PitchHomography.from_yaml(kp, pc["length_m"], pc["width_m"])
             log.info("homography keypoint fit error: %s", homog.reprojection_error_m())
         cam = CameraMotion(pc.get("flow_width", 640)) if (homog is not None and pc.get("camera_motion")) else None
+        H_ref = homog
+        n_recal = 0
         if homog is not None:
             m = float(pc.get("flow_roi_margin_m", 1.0))
-            pitch_poly = np.array([[-m, -m], [homog.length_m + m, -m], [homog.length_m + m, homog.width_m + m],
-                                   [-m, homog.width_m + m]])
+            x0, y0, x1, y1 = pc.get("flow_roi_rect_m") or (-m, -m, homog.length_m + m, homog.width_m + m)
+            pitch_poly = np.array([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], float)
         L, W = (homog.length_m, homog.width_m) if homog else (pc["length_m"], pc["width_m"])
         canvas = PitchCanvas(L, W, px_per_m=6.0 * 105.0 / max(L, 1.0), markings=homog.markings if homog else None)
 
@@ -103,6 +105,8 @@ class Pipeline:
         heat = {t: Heatmap(L, W, hc["cell_m"], hc["sigma_cells"]) for t in (0, 1)}
 
         oc = cfg["output"]
+        boundary = np.array([[0, 0], [L, 0], [L, W], [0, W], [0, 0]], float)
+        overlay_lines = [boundary] + marking_polylines(canvas.markings)
         writer = None
         if oc.get("video"):
             fourcc = cv2.VideoWriter_fourcc(*oc.get("codec", "mp4v"))
@@ -132,12 +136,18 @@ class Pipeline:
                     roi = None
                     if pc.get("flow_roi", "pitch") == "pitch":
                         # pitch rectangle (+margin) projected with the previous frame's homography
-                        roi = project(np.linalg.inv(homog.H @ cam.R), pitch_poly)
+                        roi = project(np.linalg.inv(H_ref.H @ cam.R), pitch_poly)
                         roi = roi if np.all(np.isfinite(roi)) else None
                     R = cam.update(frame, persons.xyxy, roi)
                 else:
                     R = np.eye(3)
-                H_t = homog.H @ R
+                if n in homog.keyframes:  # manual re-calibration: bounds camera-motion drift
+                    H_ref = homog.keyframes[n]
+                    if cam is not None:
+                        cam.reset()
+                    R = np.eye(3)
+                    n_recal += 1
+                H_t = H_ref.H @ R
                 if pc.get("on_pitch_only", True) and len(persons):
                     # drop spectators / bench: foot point must project inside the pitch (+margin)
                     feet = np.column_stack([(persons.xyxy[:, 0] + persons.xyxy[:, 2]) / 2, persons.xyxy[:, 3]])
@@ -206,6 +216,8 @@ class Pipeline:
 
             t3 = time.perf_counter()
             if writer is not None:
+                if oc.get("pitch_overlay") and H_t is not None:
+                    draw_pitch_overlay(frame, np.linalg.inv(H_t), overlay_lines)
                 draw_tracks(frame, tracks, colors)
                 owner_box = next((t["xyxy"] for t in tracks if t["track_id"] == owner_id), None)
                 draw_ball(frame, bs.xy, bs.predicted, owner_box)
@@ -277,7 +289,7 @@ class Pipeline:
                 for t in (0, 1)},
             "players": players,
             "homography": homog.reprojection_error_m() if homog else None,
-            "camera_motion": {"failures": cam.failures} if cam else None,
+            "camera_motion": {"failures": cam.failures, "keyframe_recalibrations": n_recal} if cam else None,
             "heatmaps": heat_files,
         }
         write_json(out_dir / "summary.json", summary)

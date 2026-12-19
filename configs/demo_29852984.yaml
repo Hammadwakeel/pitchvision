@@ -15,6 +15,7 @@ pitch:
   keypoints: kp_pexels_29852984.yaml
   camera_motion: true
   flow_roi: pitch
+  flow_roi_rect_m: [0.5, 0.5, 56.5, 13.0]   # far side only: the chain-link fence (y > ~14 m) is not on the ground plane
 possession:
   max_dist_m: 2.0
   hysteresis_frames: 6

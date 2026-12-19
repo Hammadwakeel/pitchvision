@@ -45,6 +45,7 @@ DEFAULTS: dict[str, Any] = {
         "flow_width": 640,
         "flow_roi": "pitch",  # "pitch": optical-flow features only inside the projected pitch; "frame": everywhere
         "flow_roi_margin_m": 1.0,
+        "flow_roi_rect_m": None,  # optional [x0, y0, x1, y1] metres, e.g. to exclude a fence standing on the pitch
         "on_pitch_only": True,  # ignore person detections whose foot point maps outside the pitch (+margin)
         "on_pitch_margin_m": 1.5,
     },
@@ -56,6 +57,7 @@ DEFAULTS: dict[str, Any] = {
         "video": True,
         "video_fps": None,
         "minimap": True,
+        "pitch_overlay": True,  # draw projected pitch lines (visual check of homography / camera motion)
         "csv": True,
         "heatmaps": True,
         "codec": "mp4v",

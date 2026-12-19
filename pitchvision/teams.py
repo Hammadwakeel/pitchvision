@@ -1,7 +1,9 @@
 """Team assignment by jersey colour.
 
-Feature per player: median colour of the torso region in HSV after masking pitch-green pixels, encoded as
+Feature per player: mean colour of the torso region in HSV after masking pitch-green pixels, encoded as
 (S*cos(hue), S*sin(hue), V) so that hue wrap-around (reds) and low-saturation kits (white/black) are handled.
+The mean (not the median) keeps striped or two-colour kits apart: a red/white striped shirt keeps a clear red
+chroma component, a white/black shirt keeps zero chroma and a lower brightness.
 Two-cluster k-means (numpy, k-means++ init, fixed seed) is fitted on player crops from the first frames.
 Referees are excluded twice: by the detector's referee class, and by an outlier test (a crop far from both
 team centroids is labelled -1). Per-track majority voting removes frame-to-frame flicker.
@@ -18,6 +20,7 @@ import numpy as np
 log = logging.getLogger(__name__)
 
 UNKNOWN = -1
+CHROMA_W = 2.0
 
 
 def torso_crop(frame: np.ndarray, box) -> np.ndarray | None:
@@ -48,13 +51,15 @@ def jersey_feature(crop_bgr: np.ndarray) -> np.ndarray | None:
     h, s, v = h[keep], s[keep], v[keep]
     ang = h * (2 * np.pi / 180.0)  # OpenCV hue is 0..179
     sn = s / 255.0
-    feat = np.stack([sn * np.cos(ang), sn * np.sin(ang), v / 255.0], axis=1)
-    return np.median(feat, axis=0)
+    # chroma weighted 2x relative to brightness: kit colour is more stable than V under sun/shadow
+    feat = np.stack([CHROMA_W * sn * np.cos(ang), CHROMA_W * sn * np.sin(ang), v / 255.0], axis=1)
+    return feat.mean(axis=0)
 
 
 def feature_to_bgr(feat: np.ndarray) -> tuple[int, int, int]:
     """Inverse of the jersey feature encoding: (S*cos h, S*sin h, V) -> BGR display colour."""
     a, b, v = (float(x) for x in feat)
+    a, b = a / CHROMA_W, b / CHROMA_W
     hue = (np.degrees(np.arctan2(b, a)) % 360.0) / 2.0  # OpenCV hue 0..179
     sat = min(1.0, float(np.hypot(a, b)))
     hsv = np.uint8([[[round(hue) % 180, round(255 * sat), round(255 * min(1.0, max(0.0, v)))]]])
@@ -93,6 +98,7 @@ class TeamClassifier:
         self.seed = seed
         self.samples: list[np.ndarray] = []
         self.centroids: np.ndarray | None = None
+        self.other: np.ndarray | None = None
         self.votes: dict[int, deque] = defaultdict(lambda: deque(maxlen=vote_window))
 
     def colors_bgr(self) -> list[tuple[int, int, int]] | None:
@@ -107,13 +113,30 @@ class TeamClassifier:
         self.samples.extend(f for f in feats if f is not None)
 
     def fit(self, feats=None) -> np.ndarray:
+        """Fit kit colours. With enough samples a 3-cluster k-means is used and the two most populous clusters
+        are the teams; the third absorbs goalkeepers / referees / mis-detections that the detector labelled as
+        players. Falls back to 2 clusters with a 10 % farthest-sample trim for small sample sets."""
         X = np.array(list(feats) if feats is not None else self.samples)
-        C, labels = kmeans(X, 2, seed=self.seed)
-        # trim the 10 % of samples farthest from their centroid (referees/occlusions) and refit once
-        d = np.linalg.norm(X - C[labels], axis=1)
-        keep = d <= np.quantile(d, 0.9)
-        if keep.sum() >= 4:
-            C, _ = kmeans(X[keep], 2, seed=self.seed)
+        use3 = False
+        if len(X) >= 30:
+            C3, lab = kmeans(X, 3, seed=self.seed)
+            counts = np.bincount(lab, minlength=3)
+            order = np.argsort(-counts)
+            # a genuine "other" group (GK/referee) is small AND has a distinct colour; a split kit gives a third
+            # cluster that is large or close to one of the two teams
+            T, oth = C3[order[:2]], C3[order[2]]
+            sep = np.linalg.norm(T[0] - T[1])
+            use3 = counts[order[2]] < 0.2 * len(X) and np.linalg.norm(T - oth, axis=1).min() > 0.5 * sep
+            log.info("3-cluster sizes %s -> %s", counts[order].tolist(), "3 clusters" if use3 else "2 clusters")
+        if use3:
+            C, self.other = C3[order[:2]], C3[order[2]]
+        else:
+            C, labels = kmeans(X, 2, seed=self.seed)
+            d = np.linalg.norm(X - C[labels], axis=1)
+            keep = d <= np.quantile(d, 0.9)
+            if keep.sum() >= 4:
+                C, _ = kmeans(X[keep], 2, seed=self.seed)
+            self.other = None
         # deterministic team order: team 0 = the brighter kit (higher V)
         self.centroids = C[np.argsort(-C[:, 2])]
         log.info("team colours fitted on %d samples: %s", len(X), np.round(self.centroids, 3).tolist())
@@ -131,6 +154,8 @@ class TeamClassifier:
         d = np.linalg.norm(self.centroids - feat, axis=1)
         sep = np.linalg.norm(self.centroids[0] - self.centroids[1])
         if d.min() > self.outlier_ratio * sep:
+            return UNKNOWN
+        if self.other is not None and np.linalg.norm(self.other - feat) < d.min():
             return UNKNOWN
         return int(d.argmin())
 
