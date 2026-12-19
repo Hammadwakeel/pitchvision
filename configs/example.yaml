@@ -1,0 +1,49 @@
+# Example PitchVision config. Paths are relative to the working directory or to this file.
+source: rtsp://CAMERA_HOST:554/stream1     # or a file, e.g. /media_in/match.mp4
+start_s: 0
+max_frames: null
+
+detector:
+  weights: models/pitchvision_y11s_1280_fp16.engine   # .pt (PyTorch) or .engine (TensorRT, built on the device)
+  imgsz: 1280
+  conf: 0.30          # players / goalkeepers / referees
+  ball_conf: 0.15     # the ball is small: lower threshold, then motion-gated by the ball tracker
+  half: true
+
+tracker:              # Ultralytics ByteTrack parameters
+  track_high_thresh: 0.45
+  track_low_thresh: 0.1
+  new_track_thresh: 0.5
+  track_buffer: 60
+  match_thresh: 0.8
+
+ball:
+  max_gap: 10         # frames bridged by prediction (online) / interpolation (exports)
+  max_jump_px: 120
+
+teams:
+  min_samples: 40     # player crops collected before the 2-colour k-means is fitted
+  outlier_ratio: 1.0  # crops farther than ratio * centroid separation from both teams -> unknown (referees)
+  vote_window: 60
+  colors_bgr: [[255, 120, 0], [0, 0, 255]]   # drawing colours for team A / team B
+
+pitch:
+  length_m: 105
+  width_m: 68
+  keypoints: configs/keypoints_example.yaml  # image <-> pitch correspondences on the first processed frame
+  camera_motion: true                        # compensate pan/zoom with optical flow (moving camera)
+
+possession:
+  max_dist_m: 2.5
+  hysteresis_frames: 6
+
+metrics:
+  smooth_window: 7
+  max_speed_mps: 11.0
+
+output:
+  dir: out/example
+  video: true
+  minimap: true
+  csv: true
+  heatmaps: true

@@ -1,0 +1,27 @@
+# Jetson Orin (JetPack 6 / L4T R36.3). Build:  docker compose build
+# Analyse a clip:   docker compose run --rm pitchvision run --config configs/demo.yaml
+# Dashboard:        docker compose up dashboard   ->  http://<jetson-ip>:8080
+services:
+  pitchvision:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.jetson
+    image: pitchvision:jetson
+    runtime: nvidia
+    ipc: host
+    working_dir: /app
+    volumes:
+      - ./configs:/app/configs:ro
+      - ./models:/app/models            # weights / TensorRT engines (built on the device)
+      - ./media_in:/media_in:ro         # input clips (not committed)
+      - ./out:/app/out                  # run outputs
+    profiles: ["run"]
+
+  dashboard:
+    image: pitchvision:jetson
+    command: ["serve", "--results", "/app/out/demo", "--host", "0.0.0.0", "--port", "8080"]
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./out:/app/out:ro
+    restart: unless-stopped

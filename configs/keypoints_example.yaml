@@ -1,0 +1,11 @@
+# Pitch keypoints for the FIRST processed frame of the source. Pitch coordinates in metres, origin at the
+# top-left corner flag as seen on the minimap (x along the length, y along the width). >= 4 points, not collinear;
+# more points (RANSAC) give a more robust fit. Verify with:
+#   python scripts/keypoint_tool.py check --video <clip> --keypoints <this file> --out check.jpg
+length_m: 105
+width_m: 68
+points:
+  - {name: halfway_top,        image: [960, 210],  pitch: [52.5, 0.0]}
+  - {name: halfway_bottom,     image: [960, 1000], pitch: [52.5, 68.0]}
+  - {name: centre_circle_left, image: [820, 520],  pitch: [43.35, 34.0]}
+  - {name: centre_circle_right, image: [1100, 520], pitch: [61.65, 34.0]}

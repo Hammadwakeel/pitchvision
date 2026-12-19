@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import time
 from collections import defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -108,6 +109,7 @@ class Pipeline:
         ball_pitch_H: list[np.ndarray | None] = []
         fps_ema = 0.0
         n = 0
+        utc_start = datetime.now(timezone.utc).isoformat()
         t_start = time.perf_counter()
         t_prev = t_start
         for frame in src:
@@ -203,6 +205,7 @@ class Pipeline:
             if n % 100 == 0:
                 log.info("frame %d  %.1f FPS  det %.1f ms", n, fps_ema, det_ms)
         wall = time.perf_counter() - t_start
+        utc_end = datetime.now(timezone.utc).isoformat()
         src.close()
         if writer is not None:
             writer.release()
@@ -235,6 +238,7 @@ class Pipeline:
             "source": str(cfg["source"]), "engine": engine, "frames": n, "video_fps": fps,
             "resolution": [src.width, src.height],
             "throughput_fps": round(n / wall, 2) if wall > 0 else None,
+            "utc_start": utc_start, "utc_end": utc_end, "video_written": writer is not None,
             "latency_ms": {k: {"mean": round(float(np.mean(v)), 2), "p50": round(_pct(v, 50), 2),
                                "p95": round(_pct(v, 95), 2)} for k, v in timing.items() if v},
             "ball": {"frames_detected": int(sum(o is not None for o in ball_obs)),
