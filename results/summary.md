@@ -104,6 +104,35 @@ Full-frame pass at imgsz 1280 plus an RxC tile pass (tile resized to the given s
 
 KMeans k=2 per match on ground-truth player boxes, permutation-invariant accuracy. SigLIP = `google/siglip-base-patch16-224` image embedding (704 ms/crop on the PC CPU); siglip_umap = SigLIP -> UMAP(3) -> KMeans.
 
+## Pitch keypoint model (valid split, 34 images)
+
+Pose model `/work/runs/pitch_y11s_pose_640/weights/best.pt` imgsz 640: box mAP50 0.995, keypoint (OKS) mAP50 0.972, mAP50-95 0.567. Homography from predicted keypoints applied to the ground-truth keypoints, error in pitch metres (120 x 70 m model):
+
+| setting | images without H | mean m | median m | p95 m | per-image median, median m | images with median < 2 m |
+|---|---:|---:|---:|---:|---:|---:|
+| conf0.5_ransac0.0 | 0 | 15.296 | 4.814 | 61.952 | 5.599 | 5 |
+| conf0.5_ransac1.0 | 0 | 23.056 | 3.917 | 92.592 | 3.621 | 5 |
+| conf0.5_ransac3.0 | 0 | 13.095 | 3.071 | 63.373 | 3.012 | 8 |
+| conf0.5_ransac5.0 | 0 | 29.696 | 2.919 | 128.009 | 2.825 | 9 |
+| conf0.5_ransac10.0 | 0 | 19.706 | 2.82 | 63.662 | 2.824 | 9 |
+| conf0.8_ransac0.0 | 9 | 17.382 | 3.299 | 69.205 | 2.976 | 5 |
+| conf0.8_ransac1.0 | 10 | 31.389 | 4.028 | 94.985 | 3.595 | 3 |
+| conf0.8_ransac3.0 | 10 | 24.931 | 3.294 | 94.985 | 2.985 | 7 |
+| conf0.8_ransac5.0 | 10 | 21.104 | 3.051 | 73.711 | 3.031 | 6 |
+| conf0.8_ransac10.0 | 9 | 17.785 | 3.307 | 70.924 | 2.998 | 6 |
+
+Reference, H fitted on the GT keypoints themselves: mean 1.143 m, median 0.445 m, p95 3.506 m.
+
+## Pitch keypoint model (test split, 28 images)
+
+Pose model `/work/runs/pitch_y11s_pose_640/weights/best.pt` imgsz 640: box mAP50 0.995, keypoint (OKS) mAP50 0.773, mAP50-95 0.439. Homography from predicted keypoints applied to the ground-truth keypoints, error in pitch metres (120 x 70 m model):
+
+| setting | images without H | mean m | median m | p95 m | per-image median, median m | images with median < 2 m |
+|---|---:|---:|---:|---:|---:|---:|
+| conf0.5_ransac10.0 | 0 | 37.103 | 3.066 | 135.724 | 2.838 | 4 |
+
+Reference, H fitted on the GT keypoints themselves: mean 1.167 m, median 0.519 m, p95 3.499 m.
+
 ## Tracking quality
 
 Not measured: the training dataset has no track identities and no football clip with tracking ground truth under a redistributable licence was used, so HOTA/IDF1 (TrackEval) are not reported.

@@ -37,11 +37,16 @@ def pitch_vertices(length: float = L, width: float = W) -> np.ndarray:
 
 def fit_homography(img_xy: np.ndarray, conf: np.ndarray, thr: float = 0.5,
                    ransac_m: float = 1.0) -> tuple[np.ndarray | None, int]:
-    """Image->pitch homography from keypoints with confidence >= thr. Returns (H or None, n_inliers)."""
+    """Image->pitch homography from keypoints with confidence >= thr. Returns (H or None, n_inliers).
+
+    ransac_m is the RANSAC inlier threshold in pitch metres; 0 means plain least squares on all points."""
     ok = conf >= thr
     if ok.sum() < 4:
         return None, 0
     src, dst = img_xy[ok].astype(np.float64), pitch_vertices()[ok]
+    if ransac_m <= 0:
+        H, _ = cv2.findHomography(src, dst, 0)
+        return (H, int(ok.sum())) if H is not None else (None, 0)
     H, inl = cv2.findHomography(src, dst, cv2.RANSAC, ransac_m)
     if H is None:
         return None, 0
@@ -52,12 +57,12 @@ class KeypointHomography:
     """Runs a pose model each frame and returns an image->pitch homography (keeps the last good one)."""
 
     def __init__(self, weights: str, imgsz: int = 640, conf_thr: float = 0.5, device=0, half: bool = True,
-                 min_inliers: int = 6):
+                 min_inliers: int = 6, ransac_m: float = 1.0):
         from ultralytics import YOLO
 
         self.model = YOLO(weights, task="pose")
         self.imgsz, self.thr, self.device, self.half = imgsz, conf_thr, device, half
-        self.min_inliers = min_inliers
+        self.min_inliers, self.ransac_m = min_inliers, ransac_m
         self.H: np.ndarray | None = None
         self.updates = 0
         self.misses = 0
@@ -67,7 +72,7 @@ class KeypointHomography:
         if r.keypoints is not None and len(r.keypoints):
             k = r.keypoints
             i = int(r.boxes.conf.argmax()) if r.boxes is not None and len(r.boxes) else 0
-            H, n = fit_homography(k.xy[i].cpu().numpy(), k.conf[i].cpu().numpy(), self.thr)
+            H, n = fit_homography(k.xy[i].cpu().numpy(), k.conf[i].cpu().numpy(), self.thr, self.ransac_m)
             if H is not None and n >= self.min_inliers:
                 self.H = H
                 self.updates += 1

@@ -164,19 +164,25 @@ def main() -> None:
         md += ["", f"KMeans k=2 per match on ground-truth player boxes, permutation-invariant accuracy. SigLIP = "
                f"`{d['model']}` image embedding ({d['siglip_ms_per_crop_cpu']:.0f} ms/crop on the PC CPU); "
                "siglip_umap = SigLIP -> UMAP(3) -> KMeans.", ""]
-    pe = raw / "pitch_eval_test.json"
-    if pe.exists():
+    for split in ("valid", "test"):
+        pe = raw / f"pitch_eval_{split}.json"
+        if not pe.exists():
+            continue
         d = json.loads(pe.read_text())
         h = d["homography"]
-        md += ["## Pitch keypoint model (test split)", "",
-               f"- pose model `{d['weights']}` imgsz {d['imgsz']}: box mAP50 {d['box_mAP50']:.3f}, keypoint (OKS) "
-               f"mAP50 {d['pose_mAP50']:.3f}, mAP50-95 {d['pose_mAP50-95']:.3f}",
-               f"- homography from predicted keypoints (conf >= 0.5, RANSAC 1 m) applied to the GT keypoints: "
-               f"mean {h['pred_H_err_m']['mean']} m, median {h['pred_H_err_m']['median']} m, p95 "
-               f"{h['pred_H_err_m']['p95']} m over {h['pred_H_err_m']['n_points']} points; "
-               f"{h['images_without_H']}/{h['images']} images without a homography",
-               f"- reference (H fitted on the GT keypoints themselves): mean {h['gt_H_fit_err_m']['mean']} m, p95 "
-               f"{h['gt_H_fit_err_m']['p95']} m", ""]
+        md += [f"## Pitch keypoint model ({split} split, {h['images']} images)", "",
+               f"Pose model `{d['weights']}` imgsz {d['imgsz']}: box mAP50 {d['box_mAP50']:.3f}, keypoint (OKS) "
+               f"mAP50 {d['pose_mAP50']:.3f}, mAP50-95 {d['pose_mAP50-95']:.3f}. Homography from predicted keypoints "
+               "applied to the ground-truth keypoints, error in pitch metres (120 x 70 m model):", "",
+               "| setting | images without H | mean m | median m | p95 m | per-image median, median m | "
+               "images with median < 2 m |", "|---|---:|---:|---:|---:|---:|---:|"]
+        for k, v in h["by_threshold"].items():
+            e = v["pred_H_err_m"] or {"mean": float("nan"), "median": float("nan"), "p95": float("nan")}
+            md.append(f"| {k} | {v['images_without_H']} | {e['mean']} | {e['median']} | {e['p95']} | "
+                      f"{v['image_median_err_m_median']} | {v['images_median_err_below_2m']} |")
+        g = h["gt_H_fit_err_m"]
+        md += ["", f"Reference, H fitted on the GT keypoints themselves: mean {g['mean']} m, median {g['median']} m, "
+               f"p95 {g['p95']} m.", ""]
 
     md += ["## Tracking quality", "",
            "Not measured: the training dataset has no track identities and no football clip with tracking ground "

@@ -22,6 +22,9 @@ Full demo (40 s, real Jetson output, three licensed Pexels drone clips): [`media
   threshold.
 - **Team assignment** (488 hand-labelled test crops, 9 matches): the colour feature reaches **96.9 %** accuracy,
   against 93.2 % for a colour histogram, 56.4 % for SigLIP embeddings and 84.0 % for SigLIP + UMAP.
+- **Pitch keypoints:** a YOLO11s-pose pitch keypoint model reaches keypoint mAP50 0.773 on test, but its
+  homography is off by a median of **3.1 m**. Manual keypoints with optical-flow tracking are used instead
+  (see the negative result below).
 - **Throughput:** the full pipeline runs at **5.6-5.9 FPS on 1080p with TRT FP16** (7.1 FPS with INT8) at 6.7 W
   board power, in 15 W mode. The detector alone runs at 16.1 FPS.
 
@@ -194,7 +197,27 @@ On the orbiting clip, flow alone drifted (fence parallax), so two manual keyfram
 re-anchor it. About 1 m of drift is visible at the end of that segment. These checks are visual only; the
 clips have no ground truth.
 
-PITCH_TBD
+**Pitch keypoint model: a negative result** (YOLO11s-pose @640 trained on worker7 for 100 epochs, 32 pitch
+keypoints, CC BY 4.0 dataset with 255 / 34 / 28 images; `scripts/eval_pitch.py`)
+
+| Split | keypoint mAP50 | keypoint mAP50-95 | homography error, median m | mean m | p95 m | images with median < 2 m | GT-keypoint fit, median m |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| valid (34) | 0.972 | 0.567 | 2.82 | 19.7 | 63.7 | 9 / 34 | 0.45 |
+| test (28) | 0.773 | 0.439 | 3.07 | 37.1 | 135.7 | 4 / 28 | 0.52 |
+
+Method: a homography is fitted from the predicted keypoints and applied to the ground-truth keypoints, and the
+error is the distance to their model positions in metres. The confidence threshold (0.5) and the RANSAC inlier
+threshold (10 m) were chosen on valid by median error, out of conf {0.5, 0.8} x RANSAC {LSQ, 1, 3, 5, 10} m.
+The "GT-keypoint fit" column fits the homography to the labels themselves; it is the floor set by the
+120 x 70 m model and the labelling.
+
+The detection-style metric looks good, but the metric homography is not: a median error of about 3 m, with
+heavy tails. At 640 px input, keypoint localisation error (about 40 px in the 1920 px frames we inspected) turns
+into metres far from the camera. Some images also flip left and right halves. **The pipeline therefore uses
+manual keypoints plus flow tracking (the results above), not this model.** `pitchvision/pitch_keypoints.py`
+stays as an option for broadcast views. A higher-resolution keypoint model and temporal smoothing are the
+obvious next steps; neither was tried. The model is also for standard pitches only and does not apply to the
+small-sided demo pitches.
 
 ### End-to-end pipeline on the Jetson (1080p30 input, annotated 1080p video written)
 
