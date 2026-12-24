@@ -1,0 +1,26 @@
+{
+  "label": "pytorch_fp16",
+  "weights": "/work/runs/y11s_1280/weights/best.pt",
+  "imgsz": 1280,
+  "frames": 300,
+  "input_resolution": [
+    1920,
+    1080
+  ],
+  "half": true,
+  "wall_ms": {
+    "mean": 61.14,
+    "p50": 60.94,
+    "p95": 65.6
+  },
+  "fps_from_mean": 16.36,
+  "stage_ms_mean": {
+    "preprocess": 18.34,
+    "inference": 38.01,
+    "postprocess": 3.43
+  },
+  "inference_ms_p50": 38.33,
+  "inference_ms_p95": 41.64,
+  "utc_start": "2026-12-24T14:34:41.545802Z",
+  "utc_end": "2026-12-24T14:35:01.894432Z"
+}

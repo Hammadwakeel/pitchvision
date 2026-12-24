@@ -1,0 +1,134 @@
+{
+  "PyTorch FP32": {
+    "weights": "/work/runs/y11s_1280/weights/best.pt",
+    "split": "test",
+    "imgsz": 1280,
+    "all": {
+      "P": 0.9001,
+      "R": 0.8543,
+      "mAP50": 0.8973,
+      "mAP50-95": 0.6938
+    },
+    "per_class": {
+      "ball": {
+        "P": 0.856,
+        "R": 0.4958,
+        "mAP50": 0.6352,
+        "mAP50-95": 0.3216
+      },
+      "goalkeeper": {
+        "P": 0.8551,
+        "R": 0.9474,
+        "mAP50": 0.9713,
+        "mAP50-95": 0.8127
+      },
+      "player": {
+        "P": 0.9348,
+        "R": 0.992,
+        "mAP50": 0.9932,
+        "mAP50-95": 0.8717
+      },
+      "referee": {
+        "P": 0.9544,
+        "R": 0.9821,
+        "mAP50": 0.9894,
+        "mAP50-95": 0.7694
+      }
+    },
+    "speed_ms": {
+      "preprocess": 1.52,
+      "inference": 79.06,
+      "loss": 0.03,
+      "postprocess": 40.36
+    },
+    "eval_wall_s": 10.5
+  },
+  "TRT FP16": {
+    "weights": "/work/runs/y11s_1280/weights/best_fp16.engine",
+    "split": "test",
+    "imgsz": 1280,
+    "all": {
+      "P": 0.9367,
+      "R": 0.842,
+      "mAP50": 0.8994,
+      "mAP50-95": 0.6892
+    },
+    "per_class": {
+      "ball": {
+        "P": 1.0,
+        "R": 0.4663,
+        "mAP50": 0.6349,
+        "mAP50-95": 0.335
+      },
+      "goalkeeper": {
+        "P": 0.8687,
+        "R": 0.9474,
+        "mAP50": 0.9798,
+        "mAP50-95": 0.805
+      },
+      "player": {
+        "P": 0.947,
+        "R": 0.99,
+        "mAP50": 0.9931,
+        "mAP50-95": 0.8554
+      },
+      "referee": {
+        "P": 0.9313,
+        "R": 0.9643,
+        "mAP50": 0.9899,
+        "mAP50-95": 0.7614
+      }
+    },
+    "speed_ms": {
+      "preprocess": 2.2,
+      "inference": 36.14,
+      "loss": 0.02,
+      "postprocess": 3.65
+    },
+    "eval_wall_s": 2.5
+  },
+  "TRT INT8": {
+    "weights": "/work/runs/y11s_1280/weights/best_int8.engine",
+    "split": "test",
+    "imgsz": 1280,
+    "all": {
+      "P": 0.8576,
+      "R": 0.6366,
+      "mAP50": 0.7761,
+      "mAP50-95": 0.5399
+    },
+    "per_class": {
+      "ball": {
+        "P": 1.0,
+        "R": 0.0,
+        "mAP50": 0.3943,
+        "mAP50-95": 0.1873
+      },
+      "goalkeeper": {
+        "P": 0.7454,
+        "R": 0.8421,
+        "mAP50": 0.897,
+        "mAP50-95": 0.6938
+      },
+      "player": {
+        "P": 0.8432,
+        "R": 0.972,
+        "mAP50": 0.9582,
+        "mAP50-95": 0.7608
+      },
+      "referee": {
+        "P": 0.8419,
+        "R": 0.7321,
+        "mAP50": 0.855,
+        "mAP50-95": 0.5175
+      }
+    },
+    "speed_ms": {
+      "preprocess": 3.16,
+      "inference": 32.18,
+      "loss": 0.03,
+      "postprocess": 16.52
+    },
+    "eval_wall_s": 31.8
+  }
+}

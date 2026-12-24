@@ -1,0 +1,12 @@
+14:41:01 INFO pitchvision.source: source file 1920x1080 @ 30.00 fps
+14:41:05 INFO matplotlib.font_manager: generated new fontManager
+14:41:09 INFO pitchvision.detector: detector /work/runs/y11s_1280/weights/best.pt (PyTorch) imgsz=1280
+14:41:10 INFO pitchvision.pipeline: homography keypoint fit error: {'rms_m': 0.06203467865171985, 'max_m': 0.10141715528434841, 'n_points': 5}
+/usr/local/lib/python3.10/dist-packages/torch/nn/modules/conv.py:456: UserWarning: Plan failed with a cudnnException: CUDNN_BACKEND_EXECUTION_PLAN_DESCRIPTOR: cudnnFinalize Descriptor Failed cudnn_status: CUDNN_STATUS_NOT_SUPPORTED (Triggered internally at /opt/pytorch/aten/src/ATen/native/cudnn/Conv_v8.cpp:919.)
+  return F.conv2d(input, weight, bias, self.stride,
+14:41:16 INFO pitchvision.teams: 3-cluster sizes [19, 18, 3] -> 3 clusters
+14:41:16 INFO pitchvision.teams: team colours fitted on 40 samples: [[0.352, -0.088, 0.429], [-0.496, -0.562, 0.182]]
+14:41:33 INFO pitchvision.pipeline: frame 100  5.5 FPS  det 106.5 ms
+14:41:52 INFO pitchvision.pipeline: frame 200  5.4 FPS  det 98.3 ms
+14:42:11 INFO pitchvision.pipeline: frame 300  5.2 FPS  det 104.6 ms
+14:42:27 INFO pitchvision.pipeline: done: 382 frames, 4.97 FPS end-to-end, possession {'team0_pct': 0.0, 'team1_pct': 100.0, 'frames_team0': 0, 'frames_team1': 141, 'frames_contested': 80, 'frames_no_ball': 236, 'units': 'm'}

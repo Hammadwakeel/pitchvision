@@ -1,0 +1,14 @@
+14:42:31 INFO pitchvision.source: source file 1920x1080 @ 30.00 fps
+14:42:35 INFO matplotlib.font_manager: generated new fontManager
+Loading /work/runs/y11s_1280/weights/best_int8.engine for TensorRT inference...
+[12/24/2026-14:42:39] [TRT] [I] Loaded engine size: 13 MiB
+[12/24/2026-14:42:39] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +0, GPU +9, now: CPU 0, GPU 9 (MiB)
+[12/24/2026-14:42:39] [TRT] [I] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +99, now: CPU 0, GPU 108 (MiB)
+14:42:39 INFO pitchvision.detector: detector /work/runs/y11s_1280/weights/best_int8.engine (TRT INT8) imgsz=1280
+14:42:40 INFO pitchvision.pipeline: homography keypoint fit error: {'rms_m': 0.06203467865171985, 'max_m': 0.10141715528434841, 'n_points': 5}
+14:42:46 INFO pitchvision.teams: 3-cluster sizes [19, 12, 9] -> 2 clusters
+14:42:46 INFO pitchvision.teams: team colours fitted on 40 samples: [[0.031, -0.003, 0.414], [-0.503, -0.547, 0.204]]
+14:42:56 INFO pitchvision.pipeline: frame 100  7.9 FPS  det 52.9 ms
+14:43:09 INFO pitchvision.pipeline: frame 200  7.7 FPS  det 55.7 ms
+14:43:23 INFO pitchvision.pipeline: frame 300  7.5 FPS  det 53.2 ms
+14:43:34 INFO pitchvision.pipeline: done: 382 frames, 7.13 FPS end-to-end, possession {'team0_pct': 0.0, 'team1_pct': 0.0, 'frames_team0': 0, 'frames_team1': 0, 'frames_contested': 0, 'frames_no_ball': 382, 'units': 'm'}

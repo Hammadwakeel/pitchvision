@@ -1,0 +1,285 @@
+{
+  "source": "/media_in/pexels_29852984.mp4",
+  "engine": "TRT FP16",
+  "frames": 382,
+  "video_fps": 30.0,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "throughput_fps": 5.63,
+  "utc_start": "2026-12-24T14:38:34.257119+00:00",
+  "utc_end": "2026-12-24T14:39:42.158170+00:00",
+  "video_written": true,
+  "latency_ms": {
+    "detect_ms": {
+      "mean": 92.22,
+      "p50": 85.81,
+      "p95": 91.02
+    },
+    "track_ms": {
+      "mean": 3.31,
+      "p50": 3.25,
+      "p95": 3.87
+    },
+    "analytics_ms": {
+      "mean": 24.45,
+      "p50": 24.43,
+      "p95": 26.58
+    },
+    "render_ms": {
+      "mean": 51.48,
+      "p50": 50.96,
+      "p95": 57.05
+    },
+    "frame_ms": {
+      "mean": 171.49,
+      "p50": 163.71,
+      "p95": 174.1
+    }
+  },
+  "ball": {
+    "frames_detected": 35,
+    "frames_after_interpolation": 80
+  },
+  "possession": {
+    "team0_pct": 0.0,
+    "team1_pct": 100.0,
+    "frames_team0": 0,
+    "frames_team1": 166,
+    "frames_contested": 89,
+    "frames_no_ball": 211,
+    "units": "m"
+  },
+  "teams": {
+    "colors_hsv_feature": [
+      [
+        0.392,
+        -0.111,
+        0.377
+      ],
+      [
+        -0.485,
+        -0.533,
+        0.196
+      ]
+    ],
+    "colors_bgr": [
+      [
+        163,
+        153,
+        192
+      ],
+      [
+        100,
+        71,
+        64
+      ]
+    ]
+  },
+  "team_totals": {
+    "0": {
+      "players": 11,
+      "distance_m": 88.8
+    },
+    "1": {
+      "players": 7,
+      "distance_m": 47.9
+    }
+  },
+  "players": [
+    {
+      "track_id": 1,
+      "team": 0,
+      "frames": 81,
+      "seconds": 2.7,
+      "distance_m": 9.0,
+      "max_speed_kmh": 14.2,
+      "mean_speed_kmh": 10.8,
+      "rejected_steps": 0
+    },
+    {
+      "track_id": 2,
+      "team": 0,
+      "frames": 382,
+      "seconds": 12.73,
+      "distance_m": 16.0,
+      "max_speed_kmh": 9.0,
+      "mean_speed_kmh": 4.5,
+      "rejected_steps": 0
+    },
+    {
+      "track_id": 3,
+      "team": 0,
+      "frames": 364,
+      "seconds": 12.13,
+      "distance_m": 14.1,
+      "max_speed_kmh": 7.4,
+      "mean_speed_kmh": 4.0,
+      "rejected_steps": 0
+    },
+    {
+      "track_id": 4,
+      "team": 0,
+      "frames": 380,
+      "seconds": 12.67,
+      "distance_m": 28.7,
+      "max_speed_kmh": 13.6,
+      "mean_speed_kmh": 8.1,
+      "rejected_steps": 0
+    },
+    {
+      "track_id": 5,
+      "team": 1,
+      "frames": 296,
+      "seconds": 9.87,
+      "distance_m": 16.6,
+      "max_speed_kmh": 11.4,
+      "mean_speed_kmh": 6.0,
+      "rejected_steps": 0
+    },
+    {
+      "track_id": 6,
+      "team": 1,
+      "frames": 382,
+      "seconds": 12.73,
+      "distance_m": 15.5,
+      "max_speed_kmh": 6.9,
+      "mean_speed_kmh": 4.4,
+      "rejected_steps": 0
+    },
+    {
+      "track_id": 7,
+      "team": 1,
+      "frames": 246,
+      "seconds": 8.2,
+      "distance_m": 2.9,
+      "max_speed_kmh": 1.8,
+      "mean_speed_kmh": 1.1,
+      "rejected_steps": 0
+    },
+    {
+      "track_id": 8,
+      "team": 1,
+      "frames": 163,
+      "seconds": 5.43,
+      "distance_m": 5.7,
+      "max_speed_kmh": 4.1,
+      "mean_speed_kmh": 3.6,
+      "rejected_steps": 0
+    },
+    {
+      "track_id": 39,
+      "team": 0,
+      "frames": 16,
+      "seconds": 0.53,
+      "distance_m": 0.1,
+      "max_speed_kmh": 0.0,
+      "mean_speed_kmh": 0.6,
+      "rejected_steps": 0
+    },
+    {
+      "track_id": 43,
+      "team": 0,
+      "frames": 194,
+      "seconds": 6.47,
+      "distance_m": 14.2,
+      "max_speed_kmh": 8.8,
+      "mean_speed_kmh": 7.2,
+      "rejected_steps": 0
+    },
+    {
+      "track_id": 44,
+      "team": 1,
+      "frames": 66,
+      "seconds": 2.2,
+      "distance_m": 3.5,
+      "max_speed_kmh": 5.8,
+      "mean_speed_kmh": 5.8,
+      "rejected_steps": 0
+    },
+    {
+      "track_id": 59,
+      "team": 0,
+      "frames": 33,
+      "seconds": 1.1,
+      "distance_m": 0.5,
+      "max_speed_kmh": 0.0,
+      "mean_speed_kmh": 0.9,
+      "rejected_steps": 0
+    },
+    {
+      "track_id": 61,
+      "team": 0,
+      "frames": 15,
+      "seconds": 0.5,
+      "distance_m": 1.0,
+      "max_speed_kmh": 0.0,
+      "mean_speed_kmh": 8.0,
+      "rejected_steps": 0
+    },
+    {
+      "track_id": 62,
+      "team": 0,
+      "frames": 16,
+      "seconds": 0.53,
+      "distance_m": 0.8,
+      "max_speed_kmh": 0.0,
+      "mean_speed_kmh": 5.9,
+      "rejected_steps": 0
+    },
+    {
+      "track_id": 77,
+      "team": 1,
+      "frames": 76,
+      "seconds": 2.53,
+      "distance_m": 1.3,
+      "max_speed_kmh": 2.4,
+      "mean_speed_kmh": 1.8,
+      "rejected_steps": 0
+    },
+    {
+      "track_id": 78,
+      "team": 1,
+      "frames": 34,
+      "seconds": 1.13,
+      "distance_m": 2.4,
+      "max_speed_kmh": 5.7,
+      "mean_speed_kmh": 7.7,
+      "rejected_steps": 0
+    },
+    {
+      "track_id": 79,
+      "team": 0,
+      "frames": 25,
+      "seconds": 0.83,
+      "distance_m": 0.8,
+      "max_speed_kmh": 0.0,
+      "mean_speed_kmh": 1.7,
+      "rejected_steps": 0
+    },
+    {
+      "track_id": 87,
+      "team": 0,
+      "frames": 24,
+      "seconds": 0.8,
+      "distance_m": 3.6,
+      "max_speed_kmh": 0.0,
+      "mean_speed_kmh": 8.9,
+      "rejected_steps": 0
+    }
+  ],
+  "homography": {
+    "rms_m": 0.06203467865171985,
+    "max_m": 0.10141715528434841,
+    "n_points": 5
+  },
+  "camera_motion": {
+    "failures": 0,
+    "keyframe_recalibrations": 0
+  },
+  "heatmaps": {
+    "0": "heatmap_team0.png",
+    "1": "heatmap_team1.png"
+  }
+}

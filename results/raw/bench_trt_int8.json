@@ -1,0 +1,26 @@
+{
+  "label": "trt_int8",
+  "weights": "/work/runs/y11s_1280/weights/best_int8.engine",
+  "imgsz": 1280,
+  "frames": 300,
+  "input_resolution": [
+    1920,
+    1080
+  ],
+  "half": false,
+  "wall_ms": {
+    "mean": 55.93,
+    "p50": 57.3,
+    "p95": 59.43
+  },
+  "fps_from_mean": 17.88,
+  "stage_ms_mean": {
+    "preprocess": 22.47,
+    "inference": 27.91,
+    "postprocess": 4.6
+  },
+  "inference_ms_p50": 29.07,
+  "inference_ms_p95": 29.29,
+  "utc_start": "2026-12-24T14:36:17.638545Z",
+  "utc_end": "2026-12-24T14:36:36.623184Z"
+}
