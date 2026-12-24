@@ -1,0 +1,69 @@
+{
+  "labels": "data/team_labels/test_team_labels.json",
+  "model": "google/siglip-base-patch16-224",
+  "n_matches": 9,
+  "pooled_accuracy": {
+    "colour_mean": 0.9693,
+    "colour_hist": 0.9324,
+    "siglip": 0.5635,
+    "siglip_umap": 0.8402
+  },
+  "n_labelled_crops": 488,
+  "per_match": {
+    "08fd33": {
+      "colour_mean": 1.0,
+      "colour_hist": 0.5641,
+      "siglip": 0.7179,
+      "siglip_umap": 0.7949
+    },
+    "40cd38": {
+      "colour_mean": 0.8,
+      "colour_hist": 0.75,
+      "siglip": 0.75,
+      "siglip_umap": 0.75
+    },
+    "42ba34": {
+      "colour_mean": 0.975,
+      "colour_hist": 0.85,
+      "siglip": 0.65,
+      "siglip_umap": 0.725
+    },
+    "4b770a": {
+      "colour_mean": 0.9815,
+      "colour_hist": 0.9815,
+      "siglip": 0.5123,
+      "siglip_umap": 0.963
+    },
+    "538438": {
+      "colour_mean": 1.0,
+      "colour_hist": 1.0,
+      "siglip": 0.5,
+      "siglip_umap": 0.875
+    },
+    "573e61": {
+      "colour_mean": 0.8974,
+      "colour_hist": 1.0,
+      "siglip": 0.5385,
+      "siglip_umap": 0.8718
+    },
+    "744b27": {
+      "colour_mean": 0.9636,
+      "colour_hist": 0.9818,
+      "siglip": 0.5273,
+      "siglip_umap": 0.8364
+    },
+    "798b45": {
+      "colour_mean": 1.0,
+      "colour_hist": 1.0,
+      "siglip": 0.537,
+      "siglip_umap": 0.5185
+    },
+    "a9f16c": {
+      "colour_mean": 0.9744,
+      "colour_hist": 0.9744,
+      "siglip": 0.6154,
+      "siglip_umap": 0.9231
+    }
+  },
+  "siglip_ms_per_crop_cpu": 703.7
+}

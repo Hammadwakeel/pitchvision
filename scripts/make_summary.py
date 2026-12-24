@@ -137,6 +137,47 @@ def main() -> None:
                f"Homography keypoint fit: {json.dumps(s.get('homography'))}; camera-motion failures: "
                f"{json.dumps(s.get('camera_motion'))}.", ""]
 
+    # ablations: tiled ball pass, team features, pitch keypoints
+    for split in ("valid", "test"):
+        bt = raw / f"ball_tiling_{split}.json"
+        if bt.exists():
+            d = json.loads(bt.read_text())
+            md += [f"## Ablation: tiled ball pass ({split} split, {d['images']} images)", "",
+                   "| Config | ball AP50 | ball AP50-95 | max recall | GT balls | extra ms/img (PC CPU) |",
+                   "|---|---:|---:|---:|---:|---:|"]
+            for k, m in d["configs"].items():
+                md.append(f"| {k} | {m['ball_AP50']:.3f} | {m['ball_AP50-95']:.3f} | {m['ball_recall_max']:.3f} | "
+                          f"{m['n_gt']} | {m['extra_ms_mean']:.0f} |")
+            md += ["", "Full-frame pass at imgsz 1280 plus an RxC tile pass (tile resized to the given size), ball "
+                   "boxes merged with NMS; COCO 101-point AP by `scripts/eval_ball_tiling.py`, PyTorch FP32.", ""]
+    te = raw / "team_eval_test.json"
+    if te.exists():
+        d = json.loads(te.read_text())
+        names = list(d["pooled_accuracy"])
+        md += [f"## Ablation: team assignment features (test split, {d['n_labelled_crops']} hand-labelled player "
+               f"crops, {d['n_matches']} matches)", "",
+               "| Match | " + " | ".join(names) + " |", "|---|" + "---:|" * len(names)]
+        for mid, m in d["per_match"].items():
+            md.append(f"| {mid} | " + " | ".join(f"{m[k]:.3f}" for k in names) + " |")
+        md.append("| **pooled** | "
+                  + " | ".join(f"**{d['pooled_accuracy'][k]:.3f}**" for k in names) + " |")
+        md += ["", f"KMeans k=2 per match on ground-truth player boxes, permutation-invariant accuracy. SigLIP = "
+               f"`{d['model']}` image embedding ({d['siglip_ms_per_crop_cpu']:.0f} ms/crop on the PC CPU); "
+               "siglip_umap = SigLIP -> UMAP(3) -> KMeans.", ""]
+    pe = raw / "pitch_eval_test.json"
+    if pe.exists():
+        d = json.loads(pe.read_text())
+        h = d["homography"]
+        md += ["## Pitch keypoint model (test split)", "",
+               f"- pose model `{d['weights']}` imgsz {d['imgsz']}: box mAP50 {d['box_mAP50']:.3f}, keypoint (OKS) "
+               f"mAP50 {d['pose_mAP50']:.3f}, mAP50-95 {d['pose_mAP50-95']:.3f}",
+               f"- homography from predicted keypoints (conf >= 0.5, RANSAC 1 m) applied to the GT keypoints: "
+               f"mean {h['pred_H_err_m']['mean']} m, median {h['pred_H_err_m']['median']} m, p95 "
+               f"{h['pred_H_err_m']['p95']} m over {h['pred_H_err_m']['n_points']} points; "
+               f"{h['images_without_H']}/{h['images']} images without a homography",
+               f"- reference (H fitted on the GT keypoints themselves): mean {h['gt_H_fit_err_m']['mean']} m, p95 "
+               f"{h['gt_H_fit_err_m']['p95']} m", ""]
+
     md += ["## Tracking quality", "",
            "Not measured: the training dataset has no track identities and no football clip with tracking ground "
            "truth under a redistributable licence was used, so HOTA/IDF1 (TrackEval) are not reported.", ""]
