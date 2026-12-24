@@ -85,3 +85,24 @@ def test_heatmap_peak_location():
     assert np.unravel_index(d.argmax(), d.shape) == (10, 20)
     hm.add([[-5, 10], [200, 10]])  # outside: ignored
     assert hm.grid.sum() == 55
+
+
+def test_pitch_vertices_symmetry_and_flip_idx():
+    from pitchvision.pitch_keypoints import L, W, fit_homography, pitch_vertices
+
+    v = pitch_vertices()
+    assert v.shape == (32, 2)
+    flip = [24, 25, 26, 27, 28, 29, 22, 23, 21, 17, 18, 19, 20, 13, 14, 15, 16, 9, 10, 11, 12, 8, 6, 7,
+            0, 1, 2, 3, 4, 5, 31, 30]  # dataset flip_idx (left-right mirror)
+    mirrored = np.column_stack([L - v[:, 0], v[:, 1]])
+    np.testing.assert_allclose(mirrored[flip], v, atol=1e-9)
+    assert v[:, 1].max() == W
+    # homography from projected keypoints recovers the model, low-confidence points ignored
+    H_true = np.array([[8.0, 1.5, 100], [0.2, 6.0, 80], [0.0005, 0.002, 1]])
+    img = cv2.perspectiveTransform(v.reshape(-1, 1, 2), np.linalg.inv(H_true))[:, 0]
+    conf = np.ones(32)
+    conf[:20] = 0.1
+    img[0] += 500  # corrupted but low-confidence
+    H, n = fit_homography(img, conf)
+    assert n >= 10
+    np.testing.assert_allclose(cv2.perspectiveTransform(img[20:].reshape(-1, 1, 2), H)[:, 0], v[20:], atol=1e-3)

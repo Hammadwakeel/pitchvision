@@ -35,7 +35,9 @@ def main() -> None:
         if mode == "fp16":
             kw["half"] = True
         else:
-            kw.update(int8=True, data=a.data, fraction=1.0)
+            # ultralytics 8.3.51 forces dynamic=True for INT8 and then scales the max profile shape by the
+            # workspace in *bytes* (exporter.py L829), which TensorRT rejects; workspace=None avoids it.
+            kw.update(int8=True, data=a.data, fraction=1.0, workspace=None)
         path = Path(YOLO(str(w)).export(**kw))
         dst = w.with_name(f"{w.stem}_{mode}.engine")
         shutil.move(str(path), dst)

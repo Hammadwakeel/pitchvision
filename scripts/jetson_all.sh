@@ -43,7 +43,7 @@ for st in $STAGES; do
     } > "$RAW/env.txt"
     cat "$RAW/env.txt" ;;
   export)
-    job export - python3 scripts/export_engines.py --weights "$W/best.pt" --data "$DATA" --imgsz "$IMGSZ" --modes fp16 int8 \
+    job export - python3 scripts/export_engines.py --weights "$W/best.pt" --data "$DATA" --imgsz "$IMGSZ" --modes ${PV_EXPORT_MODES:-fp16 int8} \
       2>&1 | tee "$RAW/export.log" ;;
   eval)
     job eval - python3 scripts/evaluate.py --data "$DATA" --imgsz "$IMGSZ" --out "$RAW/eval_test.json" \
