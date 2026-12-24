@@ -51,3 +51,13 @@ pip install -U "huggingface_hub[cli]"
 hf download martinjolif/football-player-detection --repo-type dataset --local-dir datasets/fpd
 # -> datasets/fpd/data/{train,valid,test}/{images,labels}, datasets/fpd/data/data.yaml
 ```
+
+## Pitch keypoint dataset (pose model)
+
+- **Football pitch keypoints**, Hugging Face dataset https://huggingface.co/datasets/martinjolif/football-pitch-detection
+  (from Roboflow Universe, https://universe.roboflow.com/football-project-pifbc/football-field-detection-f07vi-d0ele, per the dataset card); licence **CC BY 4.0**.
+- 32 pitch keypoints per image (corner flags, penalty/goal-area corners, penalty spots, halfway line, centre circle),
+  splits used as provided: train 255 / valid 34 / test 28 images. Broadcast-view standard pitches (120 x 70 m
+  model in `pitchvision/pitch_keypoints.py`).
+- Downloaded on the training Jetson into `datasets/pitch/data`; `data/pitch.yaml` gives `kpt_shape: [32, 3]` and
+  the dataset's `flip_idx`. Images are not committed.

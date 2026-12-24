@@ -5,8 +5,8 @@ below. The raw input clips are not committed.
 
 | Segment | Source | Creator | Licence |
 |---|---|---|---|
-| 1 | "Aerial View of Outdoor Soccer Game", https://www.pexels.com/video/aerial-view-of-outdoor-soccer-game-29852962/ | Oscar Arce (https://www.pexels.com/@elavispon/) | Pexels License |
-| 2 | "Drone View of Amateur Football Match", https://www.pexels.com/video/drone-view-of-amateur-football-match-29852984/ | Oscar Arce | Pexels License |
+| 2 | "Aerial View of Outdoor Soccer Game", https://www.pexels.com/video/aerial-view-of-outdoor-soccer-game-29852962/ | Oscar Arce (https://www.pexels.com/@elavispon/) | Pexels License |
+| 1 | "Drone View of Amateur Football Match", https://www.pexels.com/video/drone-view-of-amateur-football-match-29852984/ | Oscar Arce | Pexels License |
 | 3 | "Aerial View of Football Match on Urban Field", https://www.pexels.com/video/aerial-view-of-football-match-on-urban-field-29853036/ | Oscar Arce | Pexels License |
 
 Pexels License (https://www.pexels.com/license/, checked 2026-12-19): "All photos and videos on Pexels are free to
