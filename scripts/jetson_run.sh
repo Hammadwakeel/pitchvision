@@ -5,7 +5,7 @@
 # Mounts: repo -> /app, $PV_DATA (default ~/portfolio/pitchvision/datasets) -> /data,
 #         $PV_RUNS (default ~/portfolio/pitchvision/runs) -> /work/runs, $PV_MEDIA -> /media_in
 set -euo pipefail
-IMAGE=${PV_IMAGE:-pitchvision:jetson}
+IMAGE=${PV_IMAGE:-pitchvision:jetson}  # build: docker build -f docker/Dockerfile.jetson -t pitchvision:jetson .
 DATA=${PV_DATA:-$HOME/portfolio/pitchvision/datasets}
 RUNS=${PV_RUNS:-$HOME/portfolio/pitchvision/runs}
 MEDIA=${PV_MEDIA:-$HOME/portfolio/pitchvision/media_in}
@@ -26,5 +26,6 @@ cleanup() {
 trap cleanup EXIT
 sudo docker run --rm --runtime nvidia --ipc host --name "$NAME" \
   -e YOLO_CONFIG_DIR=/work/runs/.ultralytics \
+  --memory "${PV_MEM:-5g}" --memory-swap "${PV_MEM:-5g}" \
   -v "$REPO":/app -v "$DATA":/data -v "$RUNS":/work/runs -v "$MEDIA":/media_in -w /app \
   --entrypoint "" "$IMAGE" "$@"

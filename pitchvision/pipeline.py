@@ -55,7 +55,7 @@ class Pipeline:
 
         d = self.cfg["detector"]
         return Detector(_resolve(d["weights"], self.cfg), d["imgsz"], d["conf"], d["ball_conf"], d["iou"],
-                        d["device"], d["half"])
+                        d["device"], d["half"], d.get("ball_tiles"), d.get("ball_tile_overlap", 0.15))
 
     def _make_tracker(self, fps: float):
         if self._tracker is not None:

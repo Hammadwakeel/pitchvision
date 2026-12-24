@@ -1,0 +1,23 @@
+{
+  "weights": ".work/w5/best.pt",
+  "split": "test",
+  "images": 25,
+  "imgsz": 1280,
+  "overlap": 0.15,
+  "configs": {
+    "none": {
+      "ball_AP50": 0.6119,
+      "ball_AP50-95": 0.2994,
+      "ball_recall_max": 0.6667,
+      "n_gt": 24,
+      "extra_ms_mean": 0.0
+    },
+    "2x2@1280": {
+      "ball_AP50": 0.6845,
+      "ball_AP50-95": 0.2686,
+      "ball_recall_max": 0.8333,
+      "n_gt": 24,
+      "extra_ms_mean": 3154.0
+    }
+  }
+}

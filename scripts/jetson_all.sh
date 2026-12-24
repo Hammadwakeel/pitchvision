@@ -38,7 +38,7 @@ for st in $STAGES; do
       echo "jetson_clocks: not enabled (default DVFS)"
       echo "image: $(sudo docker image inspect pitchvision:jetson --format '{{.Id}}' 2>/dev/null) (FROM ultralytics/ultralytics:8.3.51-jetson-jetpack6)"
       sudo docker run --rm --runtime nvidia --entrypoint "" pitchvision:jetson python3 -c \
-        "import torch,tensorrt,ultralytics,cv2;print('torch',torch.__version__,'cuda',torch.cuda.is_available(),'| tensorrt',tensorrt.__version__,'| ultralytics',ultralytics.__version__,'| opencv',cv2.__version__)" 2>/dev/null
+        "import torch,tensorrt,ultralytics,cv2;print('torch',torch.__version__,'cuda',torch.cuda.is_available(),'| tensorrt',tensorrt.__version__,'| ultralytics',ultralytics.__version__,'| opencv',cv2.__version__)" 2>/dev/null| tail -1
       free -m | head -2
     } > "$RAW/env.txt"
     cat "$RAW/env.txt" ;;

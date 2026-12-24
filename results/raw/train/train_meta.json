@@ -1,0 +1,17 @@
+{
+  "args": {
+    "model": "yolo11s.pt",
+    "data": "/data/fpd/data/data.yaml",
+    "imgsz": 1280,
+    "epochs": 100,
+    "batch": 2,
+    "patience": 30,
+    "seed": 0,
+    "workers": 1,
+    "project": "/work/runs",
+    "name": "y11s_1280"
+  },
+  "train_wall_s": 8560.0,
+  "host": "fff4cf3010db",
+  "finished_utc": "2026-12-19T06:02:57Z"
+}

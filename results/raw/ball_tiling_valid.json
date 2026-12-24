@@ -1,0 +1,37 @@
+{
+  "weights": "D:/Lab/portfolio/pitchvision/.work/w5/best.pt",
+  "split": "valid",
+  "images": 49,
+  "imgsz": 1280,
+  "overlap": 0.15,
+  "configs": {
+    "none": {
+      "ball_AP50": 0.5781,
+      "ball_AP50-95": 0.2958,
+      "ball_recall_max": 0.6222,
+      "n_gt": 45,
+      "extra_ms_mean": 0.0
+    },
+    "2x2@960": {
+      "ball_AP50": 0.6587,
+      "ball_AP50-95": 0.3306,
+      "ball_recall_max": 0.7333,
+      "n_gt": 45,
+      "extra_ms_mean": 1940.8
+    },
+    "2x2@1280": {
+      "ball_AP50": 0.7503,
+      "ball_AP50-95": 0.3497,
+      "ball_recall_max": 0.8889,
+      "n_gt": 45,
+      "extra_ms_mean": 2693.1
+    },
+    "3x3@960": {
+      "ball_AP50": 0.7237,
+      "ball_AP50-95": 0.3137,
+      "ball_recall_max": 0.8444,
+      "n_gt": 45,
+      "extra_ms_mean": 3976.5
+    }
+  }
+}

@@ -20,6 +20,8 @@ DEFAULTS: dict[str, Any] = {
         "iou": 0.5,
         "device": 0,
         "half": True,
+        "ball_tiles": None,  # e.g. "2x2": extra SAHI-style ball pass (higher ball recall, ~4 extra inferences)
+        "ball_tile_overlap": 0.15,
     },
     "tracker": {
         "track_high_thresh": 0.45,

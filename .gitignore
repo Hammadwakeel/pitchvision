@@ -27,3 +27,4 @@ media_in/
 .env
 *.pem
 *.key
+.work/

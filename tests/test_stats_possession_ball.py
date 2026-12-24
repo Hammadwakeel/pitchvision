@@ -112,3 +112,11 @@ def test_ball_tracker_gates_false_positive_and_predicts():
     for _ in range(6):
         s = bt.update(np.zeros((0, 3)))
     assert s.xy is None  # lost after max_gap
+
+
+def test_nms_xyxy():
+    from pitchvision.detector import nms_xyxy
+
+    b = np.array([[0, 0, 10, 10], [1, 1, 11, 11], [50, 50, 60, 60]], np.float32)
+    s = np.array([0.9, 0.8, 0.7], np.float32)
+    assert nms_xyxy(b, s, 0.3).tolist() == [0, 2]
